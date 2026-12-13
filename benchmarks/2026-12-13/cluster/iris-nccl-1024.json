@@ -1,0 +1,330 @@
+{
+  "kind": "nccl-final-min-sa-pilot",
+  "arguments": {
+    "cities": 1024,
+    "chains": 4096,
+    "proposals": 2048,
+    "lanes": 32,
+    "chunk": 512,
+    "repeats": 3,
+    "gpus": 4
+  },
+  "platform": "Linux-4.18.0-553.183.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "devices": [
+    {
+      "name": "Tesla V100-SXM2-16GB",
+      "compute_capability": [
+        7,
+        0
+      ]
+    },
+    {
+      "name": "Tesla V100-SXM2-16GB",
+      "compute_capability": [
+        7,
+        0
+      ]
+    },
+    {
+      "name": "Tesla V100-SXM2-16GB",
+      "compute_capability": [
+        7,
+        0
+      ]
+    },
+    {
+      "name": "Tesla V100-SXM2-16GB",
+      "compute_capability": [
+        7,
+        0
+      ]
+    }
+  ],
+  "nccl_version_code": 22203,
+  "coordinate_checksum": "052231797792f40b91b183e819207823f6e41ef2a2a4b6a453b304a521f59591",
+  "rng": "pcg64-seeded-xoroshiro128plus-v1",
+  "timing_scope": "dispatch through CPU validation, optional NCCL min and result IPC",
+  "communicator_setup_timed": false,
+  "runs": [
+    {
+      "mode": "independent",
+      "wall_s": 1.8744700946845114,
+      "ordered_result_sha256": "4c4a2e6a868e322e95fa656b9d4b1d6dd7fa44654d67db1fbab03eb80d12d190",
+      "ordered_full_evaluations_sha256": "c175d4ef6a7db3f71d67f025f540f6e3db0e42a7c2019a52ad0bd9ad390fbc3c",
+      "cost_summary": {
+        "min": 386.8597717174705,
+        "median": 408.49597422438495,
+        "max": 432.5371031252753
+      },
+      "independently_validated_chains": 4096,
+      "worker_timings": [
+        {
+          "preparation_s": 0.025644683744758368,
+          "transfer_in_s": 0.002006436698138714,
+          "kernel_wall_s": 0.09202616009861231,
+          "transfer_out_s": 0.0012767836451530457,
+          "validation_s": 1.637777051422745
+        },
+        {
+          "preparation_s": 0.02516327565535903,
+          "transfer_in_s": 0.0020404732786118984,
+          "kernel_wall_s": 0.09260191908106208,
+          "transfer_out_s": 0.0011723940260708332,
+          "validation_s": 1.611216220073402
+        },
+        {
+          "preparation_s": 0.024664604105055332,
+          "transfer_in_s": 0.0018607648089528084,
+          "kernel_wall_s": 0.08928178902715445,
+          "transfer_out_s": 0.0012589823454618454,
+          "validation_s": 1.6108759609051049
+        },
+        {
+          "preparation_s": 0.03451918298378587,
+          "transfer_in_s": 0.00186504190787673,
+          "kernel_wall_s": 0.08919460698962212,
+          "transfer_out_s": 0.0013622739352285862,
+          "validation_s": 1.7280989261344075
+        }
+      ]
+    },
+    {
+      "mode": "nccl",
+      "wall_s": 1.9165431950241327,
+      "ordered_result_sha256": "4c4a2e6a868e322e95fa656b9d4b1d6dd7fa44654d67db1fbab03eb80d12d190",
+      "ordered_full_evaluations_sha256": "c175d4ef6a7db3f71d67f025f540f6e3db0e42a7c2019a52ad0bd9ad390fbc3c",
+      "cost_summary": {
+        "min": 386.8597717174705,
+        "median": 408.49597422438495,
+        "max": 432.5371031252753
+      },
+      "independently_validated_chains": 4096,
+      "worker_timings": [
+        {
+          "preparation_s": 0.02488016802817583,
+          "transfer_in_s": 0.0018599797040224075,
+          "kernel_wall_s": 0.0997780398465693,
+          "transfer_out_s": 0.0013397741131484509,
+          "validation_s": 1.628746665082872,
+          "nccl_global_min": 386.8597717174705,
+          "nccl_phase_s_including_wait_and_transfers": 0.11675373883917928
+        },
+        {
+          "preparation_s": 0.025758387986570597,
+          "transfer_in_s": 0.0019098399206995964,
+          "kernel_wall_s": 0.10093699814751744,
+          "transfer_out_s": 0.00116659514605999,
+          "validation_s": 1.6335574449039996,
+          "nccl_global_min": 386.8597717174705,
+          "nccl_phase_s_including_wait_and_transfers": 0.10721086384728551
+        },
+        {
+          "preparation_s": 0.02536220010370016,
+          "transfer_in_s": 0.0019965190440416336,
+          "kernel_wall_s": 0.08901536278426647,
+          "transfer_out_s": 0.0011247871443629265,
+          "validation_s": 1.631076080724597,
+          "nccl_global_min": 386.8597717174705,
+          "nccl_phase_s_including_wait_and_transfers": 0.12159416312351823
+        },
+        {
+          "preparation_s": 0.03350648423656821,
+          "transfer_in_s": 0.0017857090570032597,
+          "kernel_wall_s": 0.08763876324519515,
+          "transfer_out_s": 0.0015102671459317207,
+          "validation_s": 1.745058750268072,
+          "nccl_global_min": 386.8597717174705,
+          "nccl_phase_s_including_wait_and_transfers": 0.0008641877211630344
+        }
+      ]
+    },
+    {
+      "mode": "independent",
+      "wall_s": 1.886924418155104,
+      "ordered_result_sha256": "4c4a2e6a868e322e95fa656b9d4b1d6dd7fa44654d67db1fbab03eb80d12d190",
+      "ordered_full_evaluations_sha256": "c175d4ef6a7db3f71d67f025f540f6e3db0e42a7c2019a52ad0bd9ad390fbc3c",
+      "cost_summary": {
+        "min": 386.8597717174705,
+        "median": 408.49597422438495,
+        "max": 432.5371031252753
+      },
+      "independently_validated_chains": 4096,
+      "worker_timings": [
+        {
+          "preparation_s": 0.025391791947185993,
+          "transfer_in_s": 0.002058733254671097,
+          "kernel_wall_s": 0.08736399281769991,
+          "transfer_out_s": 0.0011942810378968716,
+          "validation_s": 1.658545354846865
+        },
+        {
+          "preparation_s": 0.024944917764514685,
+          "transfer_in_s": 0.0023909863084554672,
+          "kernel_wall_s": 0.08826426370069385,
+          "transfer_out_s": 0.0011540651321411133,
+          "validation_s": 1.612680226098746
+        },
+        {
+          "preparation_s": 0.02466473402455449,
+          "transfer_in_s": 0.0025058118626475334,
+          "kernel_wall_s": 0.08938611531630158,
+          "transfer_out_s": 0.002618066966533661,
+          "validation_s": 1.6022746711969376
+        },
+        {
+          "preparation_s": 0.033632604870945215,
+          "transfer_in_s": 0.0018562879413366318,
+          "kernel_wall_s": 0.08801625017076731,
+          "transfer_out_s": 0.0013657007366418839,
+          "validation_s": 1.7435590531677008
+        }
+      ]
+    },
+    {
+      "mode": "nccl",
+      "wall_s": 1.8979781027883291,
+      "ordered_result_sha256": "4c4a2e6a868e322e95fa656b9d4b1d6dd7fa44654d67db1fbab03eb80d12d190",
+      "ordered_full_evaluations_sha256": "c175d4ef6a7db3f71d67f025f540f6e3db0e42a7c2019a52ad0bd9ad390fbc3c",
+      "cost_summary": {
+        "min": 386.8597717174705,
+        "median": 408.49597422438495,
+        "max": 432.5371031252753
+      },
+      "independently_validated_chains": 4096,
+      "worker_timings": [
+        {
+          "preparation_s": 0.024884080979973078,
+          "transfer_in_s": 0.001963966991752386,
+          "kernel_wall_s": 0.08754116715863347,
+          "transfer_out_s": 0.0012640845961868763,
+          "validation_s": 1.639972262084484,
+          "nccl_global_min": 386.8597717174705,
+          "nccl_phase_s_including_wait_and_transfers": 0.09711715625599027
+        },
+        {
+          "preparation_s": 0.024933054111897945,
+          "transfer_in_s": 0.0024415580555796623,
+          "kernel_wall_s": 0.08820977294817567,
+          "transfer_out_s": 0.0023277909494936466,
+          "validation_s": 1.6046344228088856,
+          "nccl_global_min": 386.8597717174705,
+          "nccl_phase_s_including_wait_and_transfers": 0.12552654137834907
+        },
+        {
+          "preparation_s": 0.02464096061885357,
+          "transfer_in_s": 0.0025192871689796448,
+          "kernel_wall_s": 0.08924461295828223,
+          "transfer_out_s": 0.001797826960682869,
+          "validation_s": 1.6066768099553883,
+          "nccl_global_min": 386.8597717174705,
+          "nccl_phase_s_including_wait_and_transfers": 0.12477223062887788
+        },
+        {
+          "preparation_s": 0.03337128786370158,
+          "transfer_in_s": 0.00173282902687788,
+          "kernel_wall_s": 0.08779422799125314,
+          "transfer_out_s": 0.0012538330629467964,
+          "validation_s": 1.7282269028946757,
+          "nccl_global_min": 386.8597717174705,
+          "nccl_phase_s_including_wait_and_transfers": 0.000599350780248642
+        }
+      ]
+    },
+    {
+      "mode": "independent",
+      "wall_s": 1.8900681813247502,
+      "ordered_result_sha256": "4c4a2e6a868e322e95fa656b9d4b1d6dd7fa44654d67db1fbab03eb80d12d190",
+      "ordered_full_evaluations_sha256": "c175d4ef6a7db3f71d67f025f540f6e3db0e42a7c2019a52ad0bd9ad390fbc3c",
+      "cost_summary": {
+        "min": 386.8597717174705,
+        "median": 408.49597422438495,
+        "max": 432.5371031252753
+      },
+      "independently_validated_chains": 4096,
+      "worker_timings": [
+        {
+          "preparation_s": 0.0253131790086627,
+          "transfer_in_s": 0.0022216741926968098,
+          "kernel_wall_s": 0.0873976950533688,
+          "transfer_out_s": 0.001276134978979826,
+          "validation_s": 1.6438393201678991
+        },
+        {
+          "preparation_s": 0.0251757949590683,
+          "transfer_in_s": 0.0021454347297549248,
+          "kernel_wall_s": 0.08812272408977151,
+          "transfer_out_s": 0.001201301347464323,
+          "validation_s": 1.6025496111251414
+        },
+        {
+          "preparation_s": 0.0249352240934968,
+          "transfer_in_s": 0.0021539218723773956,
+          "kernel_wall_s": 0.08921198593452573,
+          "transfer_out_s": 0.0010120621882379055,
+          "validation_s": 1.5904278000816703
+        },
+        {
+          "preparation_s": 0.03381101228296757,
+          "transfer_in_s": 0.001678049098700285,
+          "kernel_wall_s": 0.0878948369063437,
+          "transfer_out_s": 0.0012764199636876583,
+          "validation_s": 1.747916820924729
+        }
+      ]
+    },
+    {
+      "mode": "nccl",
+      "wall_s": 1.9208452077582479,
+      "ordered_result_sha256": "4c4a2e6a868e322e95fa656b9d4b1d6dd7fa44654d67db1fbab03eb80d12d190",
+      "ordered_full_evaluations_sha256": "c175d4ef6a7db3f71d67f025f540f6e3db0e42a7c2019a52ad0bd9ad390fbc3c",
+      "cost_summary": {
+        "min": 386.8597717174705,
+        "median": 408.49597422438495,
+        "max": 432.5371031252753
+      },
+      "independently_validated_chains": 4096,
+      "worker_timings": [
+        {
+          "preparation_s": 0.0252380408346653,
+          "transfer_in_s": 0.0019967369735240936,
+          "kernel_wall_s": 0.08734667021781206,
+          "transfer_out_s": 0.0012579020112752914,
+          "validation_s": 1.6453810967504978,
+          "nccl_global_min": 386.8597717174705,
+          "nccl_phase_s_including_wait_and_transfers": 0.11998984310775995
+        },
+        {
+          "preparation_s": 0.025393630377948284,
+          "transfer_in_s": 0.002318437211215496,
+          "kernel_wall_s": 0.08799904398620129,
+          "transfer_out_s": 0.0021374011412262917,
+          "validation_s": 1.6070534600876272,
+          "nccl_global_min": 386.8597717174705,
+          "nccl_phase_s_including_wait_and_transfers": 0.15256673889234662
+        },
+        {
+          "preparation_s": 0.02487845392897725,
+          "transfer_in_s": 0.0020679780282080173,
+          "kernel_wall_s": 0.08899090485647321,
+          "transfer_out_s": 0.001159205101430416,
+          "validation_s": 1.6052465490065515,
+          "nccl_global_min": 386.8597717174705,
+          "nccl_phase_s_including_wait_and_transfers": 0.15604205476120114
+        },
+        {
+          "preparation_s": 0.033577426336705685,
+          "transfer_in_s": 0.001706595066934824,
+          "kernel_wall_s": 0.08744761534035206,
+          "transfer_out_s": 0.0012717349454760551,
+          "validation_s": 1.7567135728895664,
+          "nccl_global_min": 386.8597717174705,
+          "nccl_phase_s_including_wait_and_transfers": 0.0005132979713380337
+        }
+      ]
+    }
+  ],
+  "median_wall_s": {
+    "independent": 1.886924418155104,
+    "nccl": 1.9165431950241327
+  }
+}

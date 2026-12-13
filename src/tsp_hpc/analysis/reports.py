@@ -48,7 +48,7 @@ def _plots(analysis, summary, comparisons, gaps, output, limit):
     if len(groups) > limit:
         return files, [f"Static plots omitted: {len(groups)} groups exceeds limit {limit}; all tables are retained."]
     ids = groups["group_id"].tolist()
-    labels = [f"{row['label']} | {row['algorithm']}:{row['implementation']} | {row['distance_mode']} | cities={row['n_cities']}\n{budget_label(row)} | usable={row['usable_count']}/{row['attempt_count']}"
+    labels = [f"{row['label']} | {row['algorithm']}:{row['implementation']} | {row['distance_mode']} | cities={row['n_cities']} | threads={row['threads_per_worker']}\n{budget_label(row)} | usable={row['usable_count']}/{row['attempt_count']}"
               for row in groups.to_dict("records")]
     height = max(3.5, len(ids) * 0.45 + 1.5)
     figure = _figure(height)
@@ -66,6 +66,22 @@ def _plots(analysis, summary, comparisons, gaps, output, limit):
     figure.suptitle("Observed runtime: median and min–max; budgets/groups are not pooled")
     figure.savefig(output / "runtime.png", dpi=140)
     files.append("runtime.png")
+
+    batches = groups.loc[groups["batch_wall_time_s_count"] > 0]
+    if not batches.empty:
+        figure = _figure(max(3.5, len(batches) * 0.45 + 1.5))
+        axis = figure.add_subplot()
+        scale = _scale(batches["batch_wall_time_s_max"].to_numpy(dtype=float))
+        median = batches["batch_wall_time_s_median"].to_numpy(dtype=float) / scale
+        bounds = np.array([median - batches["batch_wall_time_s_min"].to_numpy(dtype=float) / scale,
+                           batches["batch_wall_time_s_max"].to_numpy(dtype=float) / scale - median])
+        axis.errorbar(median, np.arange(len(batches)), xerr=bounds, fmt="o", capsize=3)
+        axis.set_yticks(np.arange(len(batches)), [labels[ids.index(group)] for group in batches["group_id"]])
+        axis.set_xlabel("Batch wall time (seconds)" if scale == 1 else f"Batch wall time / {scale:g} seconds")
+        axis.set_title("Concurrent batch wall time: median and min–max; includes scheduling and chain validation")
+        axis.grid(axis="x", alpha=0.25)
+        figure.savefig(output / "batch-runtime.png", dpi=140)
+        files.append("batch-runtime.png")
 
     figure = _figure(height)
     axis = figure.add_subplot()
@@ -208,7 +224,8 @@ def write_report(paths, *, output_dir, expected_manifest=None, references=None,
         "Histories contain actual safe-checkpoint observations, not interpolated trajectories or invented final-cost histories.",
         "Concatenated search clocks exclude setup/validation/persistence gaps; they are not trial wall time. Limits apply per invocation.",
         "Target crossings are first observed crossings, not exact first hitting times; sampling may delay observations. Non-reaching eligible trials remain censored rows.",
-        "Parallel efficiency is unavailable: the runner executes serial searches only.",
+        "Parallel efficiency is not inferred automatically; compare fixed logical work and observed batch wall time under controlled resources.",
+        "Concurrent SA batch wall time includes scheduling and chain validation; overlapping per-chain durations are not summed.",
         "Recorded tours/identities were checked; objective costs were not recomputed without input artifacts.",
         "Runtime context matching is observational, not hardware attestation or statistical significance.",
         "Legacy records without compiler/native observations remain execution-mode-unverified; matching legacy contexts do not attest nopython execution.",

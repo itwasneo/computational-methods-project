@@ -8,6 +8,7 @@ as completed campaigns. No resume, implicit generation, or resource allocation.
 from collections.abc import Mapping
 from datetime import datetime, timezone
 from dataclasses import replace
+import math
 import os
 from pathlib import Path
 import platform
@@ -125,12 +126,12 @@ def _write_record(stream, record) -> None:
     os.fsync(stream.fileno())
 
 
-def _trial(plan, execution, spec, capability_error, bindings, provenance, campaign_id, matrix_limit):
+def _trial(plan, execution, spec, capability_error, bindings, provenance, campaign_id, matrix_limit, schema_version=3):
     start = perf_counter()
     search = plan.search
     identifier = search["instance"]["instance_id"]
     record = {
-        "schema_version": 3, "record_type": "trial", "campaign_id": campaign_id,
+        "schema_version": schema_version, "record_type": "trial", "campaign_id": campaign_id,
         "attempt_id": uuid4().hex, "started_at": datetime.now(timezone.utc).isoformat(),
         "requested_plan": plan.to_dict(), "effective_execution": execution,
         "execution_id": None if execution is None else stable_id(
@@ -185,7 +186,49 @@ def _trial(plan, execution, spec, capability_error, bindings, provenance, campai
         validate_nested_duration(record["timings"]["solver_warmup_time_s"], perf_counter() - phase_start)
 
         accepted = []
-        for logical_index, invocation in enumerate(plan.invocations()):
+        concurrent = spec.backend == "multicore" and spec.logical_mode == "independent"
+        invocations = plan.invocations()
+        if concurrent:
+            phase = "solve"
+            phase_start = perf_counter()
+            request = plan.search
+            batch = solver.solve_batch(
+                loaded.instance, seeds=[item["seed"] for item in invocations],
+                budget=request["budget"], parameters=request["parameters"],
+                record_history=request["record_history"], history_policy=request.get("history_policy"),
+            )
+            solve_time = perf_counter() - phase_start
+            if (len(batch.results) != len(invocations) or len(batch.solve_wall_times_s) != len(invocations)
+                    or batch.seeds != tuple(item["seed"] for item in invocations)
+                    or batch.threads != execution["resources"]["threads_per_worker"]):
+                raise ValueError("batch results do not match the ordered logical invocations")
+            if (not math.isfinite(batch.wall_time_s) or batch.wall_time_s < 0
+                    or any(not math.isfinite(wall) or wall < 0 for wall in batch.solve_wall_times_s)):
+                raise ValueError("invalid batch or per-chain wall timing")
+            validate_nested_duration(batch.wall_time_s, solve_time)
+            record["timings"]["solve_wall_time_s"] = solve_time
+            record["timings"]["batch_wall_time_s"] = batch.wall_time_s
+            pending = []
+            phase = "validation"
+            phase_start = perf_counter()
+            for invocation, item, wall in zip(invocations, batch.results, batch.solve_wall_times_s):
+                if not isinstance(item, SolverResult):
+                    raise TypeError("solver must return SolverResult for every chain")
+                validate_nested_duration(item.search_time_s + item.validation_time_s, wall)
+                validate_nested_duration(wall, batch.wall_time_s)
+                validate_result(item, search)
+                checked = None if item.status != "ok" else validate_solution(
+                    loaded.instance, item.best_tour, item.best_cost)
+                if checked is not None:
+                    item = replace(item, best_cost=checked)
+                accepted.append(item)
+                pending.append({**invocation, "result": encode_result(item), "timings": {
+                    "solve_wall_time_s": wall, "search_time_s": item.search_time_s,
+                    "solver_validation_time_s": item.validation_time_s,
+                }})
+            record["timings"]["runner_validation_time_s"] = perf_counter() - phase_start
+            record["logical_results"] = pending
+        for logical_index, invocation in enumerate(() if concurrent else invocations):
             result = None
             phase = "solve"
             phase_start = perf_counter()
@@ -285,6 +328,8 @@ def run_manifest(manifest: Manifest, *, instance_paths: Mapping[str, str | Path]
             seen.add(identity)
         resolved.append((plan, execution, error, spec))
     provenance = runtime_provenance()
+    schema_version = 4 if any(plan.search["algorithm"] == "sa" and plan.execution["backend"] == "multicore"
+                              for plan, _, _, _ in resolved) else 3
     campaign_id = uuid4().hex if campaign_id is None else campaign_id
     counts = {"completed": 0, "failed": 0}
     persistence_time = 0.0
@@ -297,7 +342,8 @@ def run_manifest(manifest: Manifest, *, instance_paths: Mapping[str, str | Path]
             if checkpoint is not None:
                 checkpoint()
             trial_start = perf_counter()
-            record = _trial(plan, execution, spec, error, bindings, provenance, campaign_id, max_matrix_bytes)
+            record = _trial(plan, execution, spec, error, bindings, provenance, campaign_id, max_matrix_bytes,
+                            schema_version)
             write_start = perf_counter()
             _write_record(stream, record)
             write_end = perf_counter()
@@ -309,7 +355,7 @@ def run_manifest(manifest: Manifest, *, instance_paths: Mapping[str, str | Path]
             if on_trial is not None:
                 on_trial(record["attempt_id"], dict(counts))
         summary = {
-            "schema_version": 3, "record_type": "campaign_summary", "campaign_id": campaign_id,
+            "schema_version": schema_version, "record_type": "campaign_summary", "campaign_id": campaign_id,
             "counts": counts, "planned_trials": len(resolved), "trial_timings": trial_timings,
             "timings": {"setup_time_s": setup_time, "trial_persistence_time_s": persistence_time,
                         "end_to_end_time_s": perf_counter() - campaign_start},

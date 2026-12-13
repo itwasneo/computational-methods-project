@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-13",
+  "environment": "Ubuntu 24.04 WSL",
+  "scope": "Earlier unrounded-SA release candidate; does not cover subsequent rounded-SA changes",
+  "checks": {
+    "locked-python": {
+      "tests": 1554,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 23,
+      "passed": 1531
+    },
+    "cuda-wheel-numpy-2.4.4": {
+      "tests": 522,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 522
+    },
+    "chromium-mounted": {
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 23
+    },
+    "firefox-mounted": {
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "passed": 22
+    },
+    "chromium-native-acceptance": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 8
+    },
+    "frontend-unit": {
+      "tests": 69,
+      "passed": 69,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "additional_checks_passed": [
+    "frontend type check, lint, formatting and build",
+    "CPU Python sdist and wheel build",
+    "CUDA dependency consistency",
+    "archived runner reanalysis with zero diagnostics"
+  ],
+  "not_run": {
+    "webkit-mounted": "Local host browser system libraries unavailable",
+    "four-gpu-nccl": "Not implemented or tested"
+  }
+}

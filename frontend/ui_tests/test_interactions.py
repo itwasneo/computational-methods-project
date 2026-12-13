@@ -93,11 +93,54 @@ def test_unsupported_sa_job_never_authorizes_an_unrepresentable_review(ui):
     api.accepted_review['plan']['configuration'].update(algorithm='sa',
         implementations=['unavailable-sa'], budget={'max_proposals': 3},
         logical_search_ids=['chain-1'])
+    api.fail_next['/runs/preflight'] = 'unsupported_execution'
     before = len(api.calls)
     page.get_by_role('button', name='Review fresh rerun').click()
-    expect(page.get_by_text('SA rerun is not supported in this editor.', exact=True)).to_be_visible()
+    expect(page.get_by_text('Injected unsupported_execution', exact=True)).to_be_visible()
     expect(page.get_by_role('button', name='Run reviewed experiment')).to_have_count(0)
-    assert [path for path, _ in api.calls[before:]] == ['/jobs/review']
+    assert [path for path, _ in api.calls[before:]] == [
+        '/jobs/review', '/instances/snapshot', '/runs/capabilities', '/runs/preflight']
+
+
+def test_sa_rerun_retains_timed_work_and_draft(ui):
+    page, api = ui
+    api.capabilities['implementations'].append({**api.capabilities['implementations'][0],
+        'algorithm': 'sa', 'implementation': 'serial-reversal-v1',
+        'variant': 'sa-reversal-geometric-v1', 'logical_mode': 'independent',
+        'distance_kinds': ['euclidean_2d']})
+    config = api.accepted_review['plan']['configuration']
+    config.update(algorithm='sa', implementations=['serial-reversal-v1'],
+        parameters={'initial_temperature': 2., 'cooling_factor': .95,
+                    'minimum_temperature': .01, 'cost_check_interval': 7},
+        budget={'time_limit_s': .125, 'time_check_interval_proposals': 11},
+        logical_search_ids=['beta', 'alpha'], repetitions=[2, 9])
+    api.connect(); api.select_job()
+    page.get_by_role('button', name='Review fresh rerun').click()
+    run = page.get_by_role('button', name='Run reviewed experiment', exact=True)
+    expect(run).to_be_enabled()
+    expect(page.get_by_label('Limit proposals per chain')).not_to_be_checked()
+    expect(page.get_by_label('Ordered chain IDs')).to_have_value('beta,alpha')
+    expect(page.get_by_label('Time check interval (proposals)')).to_have_value('11')
+    page.reload(); api.connect()
+    expect(run).to_have_count(0)
+    expect(page.get_by_role('combobox', name='Algorithm', exact=True)).to_have_value('sa')
+    page.get_by_role('button', name='Restore saved input snapshot').click()
+    page.get_by_role('button', name='Review experiment', exact=True).click()
+    expect(run).to_be_enabled()
+    submitted = next(body['configuration'] for path, body in reversed(api.calls) if path == '/runs/preflight')
+    assert submitted == config
+
+
+def test_sa_capability_is_filtered_by_objective(ui):
+    page, api = ui
+    api.capabilities['implementations'].append({**api.capabilities['implementations'][0],
+        'algorithm': 'sa', 'implementation': 'serial-reversal-v1',
+        'variant': 'sa-reversal-geometric-v1', 'logical_mode': 'independent',
+        'distance_kinds': ['tsplib_euc_2d']})
+    api.connect()
+    page.get_by_role('button', name='Generate instance', exact=True).click()
+    expect(page.get_by_text('Instance ready: 4 cities · euclidean_2d')).to_be_visible()
+    expect(page.locator('option[value="sa"]')).to_have_js_property('disabled', True)
 
 
 def test_unrelated_error_preserves_analysis_and_verified_result(ui):

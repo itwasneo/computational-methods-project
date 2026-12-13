@@ -1,0 +1,711 @@
+{
+  "experiments": [
+    {
+      "algorithm": "nn",
+      "budget": {
+        "start_cities": [
+          0,
+          93,
+          186,
+          279,
+          372,
+          465,
+          558,
+          651,
+          744,
+          837,
+          930,
+          1023
+        ]
+      },
+      "executions": [
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "visited-scan-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "remaining-array-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "multicore",
+          "distance_mode": "dense",
+          "implementation": "visited-scan-threaded-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 4,
+            "workers": 1
+          }
+        }
+      ],
+      "instance_id": "instance-v1-3463612a98342cdedfd3f6e6140844eacab73ad81c91c8cf085f6351d2b07c66",
+      "parameters": {},
+      "record_history": false,
+      "repetitions": [
+        0,
+        1,
+        2
+      ],
+      "solver_seed": 42,
+      "variant": "nn-fixed-starts-v1"
+    },
+    {
+      "algorithm": "ga",
+      "budget": {
+        "max_generations": 80
+      },
+      "executions": [
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "serial-generational-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "serial",
+          "distance_mode": "on_demand",
+          "implementation": "serial-generational-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        }
+      ],
+      "instance_id": "instance-v1-3463612a98342cdedfd3f6e6140844eacab73ad81c91c8cf085f6351d2b07c66",
+      "logical_search_ids": [
+        "population-0",
+        "population-1",
+        "population-2"
+      ],
+      "parameters": {
+        "crossover_probability": 0.9,
+        "elite_count": 1,
+        "mutation_probability": 0.2,
+        "population_size": 40,
+        "tournament_size": 3
+      },
+      "record_history": false,
+      "repetitions": [
+        0,
+        1,
+        2
+      ],
+      "solver_seed": 42,
+      "variant": "ga-tournament-ox-swap-elitist-v1"
+    },
+    {
+      "algorithm": "sa",
+      "budget": {
+        "max_proposals": 20000
+      },
+      "executions": [
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "serial-reversal-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "multicore",
+          "distance_mode": "dense",
+          "implementation": "reversal-threaded-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "multicore",
+          "distance_mode": "dense",
+          "implementation": "reversal-threaded-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 4,
+            "workers": 1
+          }
+        }
+      ],
+      "instance_id": "instance-v1-3463612a98342cdedfd3f6e6140844eacab73ad81c91c8cf085f6351d2b07c66",
+      "logical_search_ids": [
+        "chain-0",
+        "chain-1",
+        "chain-2",
+        "chain-3"
+      ],
+      "parameters": {
+        "cooling_factor": 0.999,
+        "cost_check_interval": 1024,
+        "initial_temperature": 1.0,
+        "minimum_temperature": 1e-12
+      },
+      "record_history": false,
+      "repetitions": [
+        0,
+        1,
+        2
+      ],
+      "solver_seed": 42,
+      "variant": "sa-reversal-geometric-v1"
+    },
+    {
+      "algorithm": "nn",
+      "budget": {
+        "start_cities": [
+          0,
+          93,
+          186,
+          279,
+          372,
+          465,
+          558,
+          651,
+          744,
+          837,
+          930,
+          1023
+        ]
+      },
+      "executions": [
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "visited-scan-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "remaining-array-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "multicore",
+          "distance_mode": "dense",
+          "implementation": "visited-scan-threaded-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 4,
+            "workers": 1
+          }
+        }
+      ],
+      "instance_id": "instance-v1-e69efa2bf86aa45bfe3525dc8f58999782cd92925f035d88fec7cf027a2c0660",
+      "parameters": {},
+      "record_history": false,
+      "repetitions": [
+        0,
+        1,
+        2
+      ],
+      "solver_seed": 42,
+      "variant": "nn-fixed-starts-v1"
+    },
+    {
+      "algorithm": "ga",
+      "budget": {
+        "max_generations": 80
+      },
+      "executions": [
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "serial-generational-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "serial",
+          "distance_mode": "on_demand",
+          "implementation": "serial-generational-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        }
+      ],
+      "instance_id": "instance-v1-e69efa2bf86aa45bfe3525dc8f58999782cd92925f035d88fec7cf027a2c0660",
+      "logical_search_ids": [
+        "population-0",
+        "population-1",
+        "population-2"
+      ],
+      "parameters": {
+        "crossover_probability": 0.9,
+        "elite_count": 1,
+        "mutation_probability": 0.2,
+        "population_size": 40,
+        "tournament_size": 3
+      },
+      "record_history": false,
+      "repetitions": [
+        0,
+        1,
+        2
+      ],
+      "solver_seed": 42,
+      "variant": "ga-tournament-ox-swap-elitist-v1"
+    },
+    {
+      "algorithm": "sa",
+      "budget": {
+        "max_proposals": 20000
+      },
+      "executions": [
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "serial-reversal-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "multicore",
+          "distance_mode": "dense",
+          "implementation": "reversal-threaded-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "multicore",
+          "distance_mode": "dense",
+          "implementation": "reversal-threaded-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 4,
+            "workers": 1
+          }
+        }
+      ],
+      "instance_id": "instance-v1-e69efa2bf86aa45bfe3525dc8f58999782cd92925f035d88fec7cf027a2c0660",
+      "logical_search_ids": [
+        "chain-0",
+        "chain-1",
+        "chain-2",
+        "chain-3"
+      ],
+      "parameters": {
+        "cooling_factor": 0.999,
+        "cost_check_interval": 1024,
+        "initial_temperature": 1.0,
+        "minimum_temperature": 1e-12
+      },
+      "record_history": false,
+      "repetitions": [
+        0,
+        1,
+        2
+      ],
+      "solver_seed": 42,
+      "variant": "sa-reversal-geometric-v1"
+    },
+    {
+      "algorithm": "nn",
+      "budget": {
+        "start_cities": [
+          0,
+          372,
+          744,
+          1116,
+          1489,
+          1861,
+          2233,
+          2605,
+          2978,
+          3350,
+          3722,
+          4095
+        ]
+      },
+      "executions": [
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "visited-scan-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "remaining-array-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "multicore",
+          "distance_mode": "dense",
+          "implementation": "visited-scan-threaded-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 4,
+            "workers": 1
+          }
+        }
+      ],
+      "instance_id": "instance-v1-d815abacc12d6d1b57f7ace201714b8790415846bf34a1925273c24190d61be3",
+      "parameters": {},
+      "record_history": false,
+      "repetitions": [
+        0,
+        1,
+        2
+      ],
+      "solver_seed": 42,
+      "variant": "nn-fixed-starts-v1"
+    },
+    {
+      "algorithm": "ga",
+      "budget": {
+        "max_generations": 80
+      },
+      "executions": [
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "serial-generational-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "serial",
+          "distance_mode": "on_demand",
+          "implementation": "serial-generational-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        }
+      ],
+      "instance_id": "instance-v1-d815abacc12d6d1b57f7ace201714b8790415846bf34a1925273c24190d61be3",
+      "logical_search_ids": [
+        "population-0",
+        "population-1",
+        "population-2"
+      ],
+      "parameters": {
+        "crossover_probability": 0.9,
+        "elite_count": 1,
+        "mutation_probability": 0.2,
+        "population_size": 40,
+        "tournament_size": 3
+      },
+      "record_history": false,
+      "repetitions": [
+        0,
+        1,
+        2
+      ],
+      "solver_seed": 42,
+      "variant": "ga-tournament-ox-swap-elitist-v1"
+    },
+    {
+      "algorithm": "sa",
+      "budget": {
+        "max_proposals": 20000
+      },
+      "executions": [
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "serial-reversal-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "multicore",
+          "distance_mode": "dense",
+          "implementation": "reversal-threaded-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "multicore",
+          "distance_mode": "dense",
+          "implementation": "reversal-threaded-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 4,
+            "workers": 1
+          }
+        }
+      ],
+      "instance_id": "instance-v1-d815abacc12d6d1b57f7ace201714b8790415846bf34a1925273c24190d61be3",
+      "logical_search_ids": [
+        "chain-0",
+        "chain-1",
+        "chain-2",
+        "chain-3"
+      ],
+      "parameters": {
+        "cooling_factor": 0.999,
+        "cost_check_interval": 1024,
+        "initial_temperature": 1.0,
+        "minimum_temperature": 1e-12
+      },
+      "record_history": false,
+      "repetitions": [
+        0,
+        1,
+        2
+      ],
+      "solver_seed": 42,
+      "variant": "sa-reversal-geometric-v1"
+    },
+    {
+      "algorithm": "nn",
+      "budget": {
+        "start_cities": [
+          0,
+          372,
+          744,
+          1116,
+          1489,
+          1861,
+          2233,
+          2605,
+          2978,
+          3350,
+          3722,
+          4095
+        ]
+      },
+      "executions": [
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "visited-scan-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "remaining-array-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "multicore",
+          "distance_mode": "dense",
+          "implementation": "visited-scan-threaded-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 4,
+            "workers": 1
+          }
+        }
+      ],
+      "instance_id": "instance-v1-0d54a8110ea8f523f158f4f74dbc24ec82065f9bb796af715a216a807667fb6f",
+      "parameters": {},
+      "record_history": false,
+      "repetitions": [
+        0,
+        1,
+        2
+      ],
+      "solver_seed": 42,
+      "variant": "nn-fixed-starts-v1"
+    },
+    {
+      "algorithm": "ga",
+      "budget": {
+        "max_generations": 80
+      },
+      "executions": [
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "serial-generational-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "serial",
+          "distance_mode": "on_demand",
+          "implementation": "serial-generational-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        }
+      ],
+      "instance_id": "instance-v1-0d54a8110ea8f523f158f4f74dbc24ec82065f9bb796af715a216a807667fb6f",
+      "logical_search_ids": [
+        "population-0",
+        "population-1",
+        "population-2"
+      ],
+      "parameters": {
+        "crossover_probability": 0.9,
+        "elite_count": 1,
+        "mutation_probability": 0.2,
+        "population_size": 40,
+        "tournament_size": 3
+      },
+      "record_history": false,
+      "repetitions": [
+        0,
+        1,
+        2
+      ],
+      "solver_seed": 42,
+      "variant": "ga-tournament-ox-swap-elitist-v1"
+    },
+    {
+      "algorithm": "sa",
+      "budget": {
+        "max_proposals": 20000
+      },
+      "executions": [
+        {
+          "backend": "serial",
+          "distance_mode": "dense",
+          "implementation": "serial-reversal-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "multicore",
+          "distance_mode": "dense",
+          "implementation": "reversal-threaded-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 1,
+            "workers": 1
+          }
+        },
+        {
+          "backend": "multicore",
+          "distance_mode": "dense",
+          "implementation": "reversal-threaded-v1",
+          "resources": {
+            "profile": "local-cpu-comparison",
+            "threads_per_worker": 4,
+            "workers": 1
+          }
+        }
+      ],
+      "instance_id": "instance-v1-0d54a8110ea8f523f158f4f74dbc24ec82065f9bb796af715a216a807667fb6f",
+      "logical_search_ids": [
+        "chain-0",
+        "chain-1",
+        "chain-2",
+        "chain-3"
+      ],
+      "parameters": {
+        "cooling_factor": 0.999,
+        "cost_check_interval": 1024,
+        "initial_temperature": 1.0,
+        "minimum_temperature": 1e-12
+      },
+      "record_history": false,
+      "repetitions": [
+        0,
+        1,
+        2
+      ],
+      "solver_seed": 42,
+      "variant": "sa-reversal-geometric-v1"
+    }
+  ],
+  "instances": [
+    {
+      "coordinate_checksum": "052231797792f40b91b183e819207823f6e41ef2a2a4b6a453b304a521f59591",
+      "distance_kind": "euclidean_2d",
+      "instance_id": "instance-v1-3463612a98342cdedfd3f6e6140844eacab73ad81c91c8cf085f6351d2b07c66",
+      "instance_seed": 2026,
+      "n_cities": 1024
+    },
+    {
+      "coordinate_checksum": "61731ee8556c073d7c34c546ebb35467b00ec81182ef85bce1c2bdb83bd3a91b",
+      "distance_kind": "euclidean_2d",
+      "instance_id": "instance-v1-e69efa2bf86aa45bfe3525dc8f58999782cd92925f035d88fec7cf027a2c0660",
+      "instance_seed": 81,
+      "n_cities": 1024
+    },
+    {
+      "coordinate_checksum": "e46342b5baf01646feabb91b9db178df27426e09f6122b2a7369c3f9b7d121d2",
+      "distance_kind": "euclidean_2d",
+      "instance_id": "instance-v1-d815abacc12d6d1b57f7ace201714b8790415846bf34a1925273c24190d61be3",
+      "instance_seed": 2026,
+      "n_cities": 4096
+    },
+    {
+      "coordinate_checksum": "b8badc8c0c0c7b2152912a9bd653fb11db744dc9f1081559075be3a567c2464c",
+      "distance_kind": "euclidean_2d",
+      "instance_id": "instance-v1-0d54a8110ea8f523f158f4f74dbc24ec82065f9bb796af715a216a807667fb6f",
+      "instance_seed": 81,
+      "n_cities": 4096
+    }
+  ],
+  "schema_version": 1
+}

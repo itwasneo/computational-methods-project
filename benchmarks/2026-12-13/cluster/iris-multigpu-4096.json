@@ -1,0 +1,331 @@
+{
+  "kind": "independent-multigpu-sa-pilot",
+  "arguments": {
+    "cities": 4096,
+    "chains": 512,
+    "proposals": 32768,
+    "lanes": 32,
+    "chunk": 512,
+    "repeats": 3,
+    "gpus": 4
+  },
+  "platform": "Linux-4.18.0-553.183.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "devices": [
+    {
+      "name": "Tesla V100-SXM2-16GB",
+      "compute_capability": [
+        7,
+        0
+      ]
+    },
+    {
+      "name": "Tesla V100-SXM2-16GB",
+      "compute_capability": [
+        7,
+        0
+      ]
+    },
+    {
+      "name": "Tesla V100-SXM2-16GB",
+      "compute_capability": [
+        7,
+        0
+      ]
+    },
+    {
+      "name": "Tesla V100-SXM2-16GB",
+      "compute_capability": [
+        7,
+        0
+      ]
+    }
+  ],
+  "coordinate_checksum": "e46342b5baf01646feabb91b9db178df27426e09f6122b2a7369c3f9b7d121d2",
+  "rng": "pcg64-seeded-xoroshiro128plus-v1",
+  "timing_scope": "dispatch through worker CPU validation and result IPC",
+  "warmup": "per-process JIT plus one full batch per GPU count",
+  "configurations": [
+    {
+      "gpus": 1,
+      "runs": [
+        {
+          "wall_s": 7.482681749854237,
+          "ordered_result_sha256": "36ffcf4a6af0dedf70c56922424291588f908b6f4ba1870463947bd5fb71f475",
+          "ordered_full_evaluations_sha256": "aede3adf253cdbb9769d9fe42c449c3e2f99c27aa3329a846b6b0ad262064f53",
+          "cost_summary": {
+            "min": 850.1577207042134,
+            "median": 872.0704718976472,
+            "max": 891.8277980896303
+          },
+          "independently_validated_chains": 512,
+          "worker_timings": [
+            {
+              "preparation_s": 0.012578288558870554,
+              "transfer_in_s": 0.0023614969104528427,
+              "kernel_wall_s": 4.2983168149366975,
+              "transfer_out_s": 0.0022885077632963657,
+              "validation_s": 3.1202257769182324
+            }
+          ]
+        },
+        {
+          "wall_s": 7.44735443405807,
+          "ordered_result_sha256": "36ffcf4a6af0dedf70c56922424291588f908b6f4ba1870463947bd5fb71f475",
+          "ordered_full_evaluations_sha256": "aede3adf253cdbb9769d9fe42c449c3e2f99c27aa3329a846b6b0ad262064f53",
+          "cost_summary": {
+            "min": 850.1577207042134,
+            "median": 872.0704718976472,
+            "max": 891.8277980896303
+          },
+          "independently_validated_chains": 512,
+          "worker_timings": [
+            {
+              "preparation_s": 0.01254513906314969,
+              "transfer_in_s": 0.002241244073957205,
+              "kernel_wall_s": 4.306483049411327,
+              "transfer_out_s": 0.002192889805883169,
+              "validation_s": 3.0885104769840837
+            }
+          ]
+        },
+        {
+          "wall_s": 7.446453325916082,
+          "ordered_result_sha256": "36ffcf4a6af0dedf70c56922424291588f908b6f4ba1870463947bd5fb71f475",
+          "ordered_full_evaluations_sha256": "aede3adf253cdbb9769d9fe42c449c3e2f99c27aa3329a846b6b0ad262064f53",
+          "cost_summary": {
+            "min": 850.1577207042134,
+            "median": 872.0704718976472,
+            "max": 891.8277980896303
+          },
+          "independently_validated_chains": 512,
+          "worker_timings": [
+            {
+              "preparation_s": 0.012463812716305256,
+              "transfer_in_s": 0.0018014423549175262,
+              "kernel_wall_s": 4.293811950366944,
+              "transfer_out_s": 0.0023173578083515167,
+              "validation_s": 3.1016454650089145
+            }
+          ]
+        }
+      ],
+      "median_wall_s": 7.44735443405807
+    },
+    {
+      "gpus": 2,
+      "runs": [
+        {
+          "wall_s": 4.9491556831635535,
+          "ordered_result_sha256": "36ffcf4a6af0dedf70c56922424291588f908b6f4ba1870463947bd5fb71f475",
+          "ordered_full_evaluations_sha256": "aede3adf253cdbb9769d9fe42c449c3e2f99c27aa3329a846b6b0ad262064f53",
+          "cost_summary": {
+            "min": 850.1577207042134,
+            "median": 872.0704718976472,
+            "max": 891.8277980896303
+          },
+          "independently_validated_chains": 512,
+          "worker_timings": [
+            {
+              "preparation_s": 0.00643525505438447,
+              "transfer_in_s": 0.0016897390596568584,
+              "kernel_wall_s": 3.330158525146544,
+              "transfer_out_s": 0.0013261144049465656,
+              "validation_s": 1.5679946611635387
+            },
+            {
+              "preparation_s": 0.006414533127099276,
+              "transfer_in_s": 0.0019105402752757072,
+              "kernel_wall_s": 3.33019264601171,
+              "transfer_out_s": 0.0028993538580834866,
+              "validation_s": 1.5895571047440171
+            }
+          ]
+        },
+        {
+          "wall_s": 4.969300060067326,
+          "ordered_result_sha256": "36ffcf4a6af0dedf70c56922424291588f908b6f4ba1870463947bd5fb71f475",
+          "ordered_full_evaluations_sha256": "aede3adf253cdbb9769d9fe42c449c3e2f99c27aa3329a846b6b0ad262064f53",
+          "cost_summary": {
+            "min": 850.1577207042134,
+            "median": 872.0704718976472,
+            "max": 891.8277980896303
+          },
+          "independently_validated_chains": 512,
+          "worker_timings": [
+            {
+              "preparation_s": 0.006542635150253773,
+              "transfer_in_s": 0.0017748456448316574,
+              "kernel_wall_s": 3.3470612270757556,
+              "transfer_out_s": 0.0013147052377462387,
+              "validation_s": 1.5704621118493378
+            },
+            {
+              "preparation_s": 0.006535946857184172,
+              "transfer_in_s": 0.0018882257863879204,
+              "kernel_wall_s": 3.3474481548182666,
+              "transfer_out_s": 0.001296154223382473,
+              "validation_s": 1.5944816139526665
+            }
+          ]
+        },
+        {
+          "wall_s": 4.9587306012399495,
+          "ordered_result_sha256": "36ffcf4a6af0dedf70c56922424291588f908b6f4ba1870463947bd5fb71f475",
+          "ordered_full_evaluations_sha256": "aede3adf253cdbb9769d9fe42c449c3e2f99c27aa3329a846b6b0ad262064f53",
+          "cost_summary": {
+            "min": 850.1577207042134,
+            "median": 872.0704718976472,
+            "max": 891.8277980896303
+          },
+          "independently_validated_chains": 512,
+          "worker_timings": [
+            {
+              "preparation_s": 0.006530530285090208,
+              "transfer_in_s": 0.0018831207416951656,
+              "kernel_wall_s": 3.32758315699175,
+              "transfer_out_s": 0.0014291377738118172,
+              "validation_s": 1.6035942118614912
+            },
+            {
+              "preparation_s": 0.0064629437401890755,
+              "transfer_in_s": 0.0019237282685935497,
+              "kernel_wall_s": 3.327455500140786,
+              "transfer_out_s": 0.001382634975016117,
+              "validation_s": 1.5939256539568305
+            }
+          ]
+        }
+      ],
+      "median_wall_s": 4.9587306012399495
+    },
+    {
+      "gpus": 4,
+      "runs": [
+        {
+          "wall_s": 3.523693061899394,
+          "ordered_result_sha256": "36ffcf4a6af0dedf70c56922424291588f908b6f4ba1870463947bd5fb71f475",
+          "ordered_full_evaluations_sha256": "aede3adf253cdbb9769d9fe42c449c3e2f99c27aa3329a846b6b0ad262064f53",
+          "cost_summary": {
+            "min": 850.1577207042134,
+            "median": 872.0704718976472,
+            "max": 891.8277980896303
+          },
+          "independently_validated_chains": 512,
+          "worker_timings": [
+            {
+              "preparation_s": 0.003598756156861782,
+              "transfer_in_s": 0.0022257231175899506,
+              "kernel_wall_s": 2.670221791602671,
+              "transfer_out_s": 0.0009067142382264137,
+              "validation_s": 0.8148896931670606
+            },
+            {
+              "preparation_s": 0.0035068802535533905,
+              "transfer_in_s": 0.0023662643507122993,
+              "kernel_wall_s": 2.6911911107599735,
+              "transfer_out_s": 0.0008674329146742821,
+              "validation_s": 0.8104968862608075
+            },
+            {
+              "preparation_s": 0.0043099080212414265,
+              "transfer_in_s": 0.0021714279428124428,
+              "kernel_wall_s": 2.6786344358697534,
+              "transfer_out_s": 0.0019619129598140717,
+              "validation_s": 0.7897558542899787
+            },
+            {
+              "preparation_s": 0.0035964250564575195,
+              "transfer_in_s": 0.0023941639810800552,
+              "kernel_wall_s": 2.7079473682679236,
+              "transfer_out_s": 0.006973101757466793,
+              "validation_s": 0.7867024908773601
+            }
+          ]
+        },
+        {
+          "wall_s": 3.5043167867697775,
+          "ordered_result_sha256": "36ffcf4a6af0dedf70c56922424291588f908b6f4ba1870463947bd5fb71f475",
+          "ordered_full_evaluations_sha256": "aede3adf253cdbb9769d9fe42c449c3e2f99c27aa3329a846b6b0ad262064f53",
+          "cost_summary": {
+            "min": 850.1577207042134,
+            "median": 872.0704718976472,
+            "max": 891.8277980896303
+          },
+          "independently_validated_chains": 512,
+          "worker_timings": [
+            {
+              "preparation_s": 0.0038274917751550674,
+              "transfer_in_s": 0.0024612690322101116,
+              "kernel_wall_s": 2.6686119502410293,
+              "transfer_out_s": 0.0007999958470463753,
+              "validation_s": 0.801078021991998
+            },
+            {
+              "preparation_s": 0.004345188848674297,
+              "transfer_in_s": 0.002443630713969469,
+              "kernel_wall_s": 2.673315281048417,
+              "transfer_out_s": 0.0008976571261882782,
+              "validation_s": 0.7788999620825052
+            },
+            {
+              "preparation_s": 0.0035377382300794125,
+              "transfer_in_s": 0.002575540915131569,
+              "kernel_wall_s": 2.6754125161096454,
+              "transfer_out_s": 0.0020189140923321247,
+              "validation_s": 0.7827872028574347
+            },
+            {
+              "preparation_s": 0.0035167993046343327,
+              "transfer_in_s": 0.003296931739896536,
+              "kernel_wall_s": 2.703350089956075,
+              "transfer_out_s": 0.0007224557921290398,
+              "validation_s": 0.7852310477755964
+            }
+          ]
+        },
+        {
+          "wall_s": 3.5064618103206158,
+          "ordered_result_sha256": "36ffcf4a6af0dedf70c56922424291588f908b6f4ba1870463947bd5fb71f475",
+          "ordered_full_evaluations_sha256": "aede3adf253cdbb9769d9fe42c449c3e2f99c27aa3329a846b6b0ad262064f53",
+          "cost_summary": {
+            "min": 850.1577207042134,
+            "median": 872.0704718976472,
+            "max": 891.8277980896303
+          },
+          "independently_validated_chains": 512,
+          "worker_timings": [
+            {
+              "preparation_s": 0.00349623616784811,
+              "transfer_in_s": 0.002429376821964979,
+              "kernel_wall_s": 2.6914488868787885,
+              "transfer_out_s": 0.0007826229557394981,
+              "validation_s": 0.7831179480999708
+            },
+            {
+              "preparation_s": 0.003397079184651375,
+              "transfer_in_s": 0.002599711064249277,
+              "kernel_wall_s": 2.663489358033985,
+              "transfer_out_s": 0.0007995949126780033,
+              "validation_s": 0.795061110984534
+            },
+            {
+              "preparation_s": 0.0035762768238782883,
+              "transfer_in_s": 0.0025508408434689045,
+              "kernel_wall_s": 2.6840494270436466,
+              "transfer_out_s": 0.0008187578059732914,
+              "validation_s": 0.7891234871931374
+            },
+            {
+              "preparation_s": 0.0033884127624332905,
+              "transfer_in_s": 0.0027599050663411617,
+              "kernel_wall_s": 2.7010176479816437,
+              "transfer_out_s": 0.0007065078243613243,
+              "validation_s": 0.7903865640982985
+            }
+          ]
+        }
+      ],
+      "median_wall_s": 3.5064618103206158
+    }
+  ]
+}

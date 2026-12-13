@@ -15,6 +15,11 @@ from tsp_hpc.problem.tsplib import load_tsplib, tsplib_reference
             'backend': 'multicore', 'threads_per_worker': 1, 'record_history': False}),
     ('ga', {'budget': {'max_generations': 3}, 'parameters': {'population_size': 5},
             'logical_search_ids': ['beta', 'alpha'], 'implementations': ['serial-generational-v1']}),
+    ('sa', {'budget': {'max_proposals': 100}, 'logical_search_ids': ['beta', 'alpha'],
+            'implementations': ['serial-reversal-v1']}),
+    ('sa', {'budget': {'max_proposals': 100}, 'logical_search_ids': ['beta', 'alpha'],
+            'implementations': ['reversal-threaded-v1'], 'backend': 'multicore',
+            'threads_per_worker': 1, 'record_history': False}),
 ])
 def test_review_run_and_analyze_rounded_instance(job_client, execution_session, algorithm, options):
     client, _, context, workspace, output = execution_session
@@ -37,6 +42,9 @@ def test_review_run_and_analyze_rounded_instance(job_client, execution_session, 
         if algorithm == 'ga':
             assert [r['logical_id'] for r in trial['logical_results']] == ['beta', 'alpha']
             assert trial['result']['work']['full_tour_evaluations'] == 34
+        if algorithm == 'sa':
+            assert [r['logical_id'] for r in trial['logical_results']] == ['beta', 'alpha']
+            assert trial['result']['work']['sa_proposals_evaluated'] == 0
     data = read_shards([source]); assert not data.diagnostics
     ref = tsplib_reference(record, cost=3, kind='exact', source='three-city hand proof')
     gaps = reference_gaps(data, {'schema_version': 1, 'references': [ref]})

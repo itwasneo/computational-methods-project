@@ -4,6 +4,7 @@ This catalogs candidate files, not scientific records. Streams stay internal.
 The owner and same-user processes are trusted; hostile filesystem owners/mount changes
 are outside this boundary. Symlinks/special files are never followed and observed
 replacement/modification races fail closed. Metadata revisions are not content hashes.
+Directory names are also checked because timestamps can collide across changes.
 """
 
 from contextlib import contextmanager
@@ -67,7 +68,7 @@ class WorkspaceCatalog:
         self._cursor_key = secrets.token_bytes(32)
         self._revision = ""
         self._files: dict[str, Candidate] = {}
-        self._directories: dict[tuple[str, ...], tuple[int, ...]] = {}
+        self._directories: dict[tuple[str, ...], tuple[tuple[int, ...], frozenset[str]]] = {}
         self._valid = False
         try:
             # Explicit startup authorization resolves the root once; descendants never follow symlinks.
@@ -121,6 +122,23 @@ class WorkspaceCatalog:
         with self._operation():
             return {"workspace_id": self.workspace_id, "display_name": self.display_name, "access": "read_only"}
 
+    @staticmethod
+    def _matches_names(fd, expected):
+        # A fresh open file description avoids sharing a directory-stream offset
+        # with the root or another traversal. Stop at the first unexpected name,
+        # so a changed directory cannot force an unbounded allocation.
+        scan_fd = os.open(".", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=fd)
+        try:
+            remaining = set(expected)
+            with os.scandir(scan_fd) as entries:
+                for entry in entries:
+                    if entry.name not in remaining:
+                        return False
+                    remaining.remove(entry.name)
+            return not remaining
+        finally:
+            os.close(scan_fd)
+
     def _scan(self):
         files = {}
         directories = {}
@@ -129,11 +147,13 @@ class WorkspaceCatalog:
         def visit(fd, parts):
             nonlocal seen
             before = _stamp(os.fstat(fd))
+            names = set()
             with os.scandir(fd) as entries:
                 for entry in entries:
                     seen += 1
                     if seen > self._max_entries:
                         raise InterfaceError("catalog_limit_exceeded", "Workspace scan exceeds the entry limit; use a smaller workspace.", 413)
+                    names.add(entry.name)
                     if entry.name.startswith(".") or entry.is_symlink():
                         continue
                     info = entry.stat(follow_symlinks=False)
@@ -151,9 +171,11 @@ class WorkspaceCatalog:
                     elif stat.S_ISREG(info.st_mode) and Path(entry.name).suffix.lower() in (".json", ".jsonl"):
                         kind = "result_shard" if Path(entry.name).suffix.lower() == ".jsonl" else "json"
                         files[secrets.token_urlsafe(24)] = Candidate(child, _stamp(info), kind)
+            if _stamp(os.fstat(fd)) != before or not self._matches_names(fd, names):
+                raise _stale()
             if _stamp(os.fstat(fd)) != before:
                 raise _stale()
-            directories[parts] = before
+            directories[parts] = before, frozenset(names)
 
         visit(self._fd, ())
         return dict(sorted(files.items(), key=lambda item: item[1].parts)), directories
@@ -171,9 +193,10 @@ class WorkspaceCatalog:
     def _check_current(self):
         if not self._valid:
             raise _stale()
-        for parts, expected in self._directories.items():
+        for parts, (expected, names) in self._directories.items():
             with self._directory(parts) as fd:
-                if _stamp(os.fstat(fd)) != expected:
+                if (_stamp(os.fstat(fd)) != expected or not self._matches_names(fd, names)
+                        or _stamp(os.fstat(fd)) != expected):
                     self._valid = False
                     raise _stale()
         for candidate in self._files.values():

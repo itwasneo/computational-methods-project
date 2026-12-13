@@ -16,7 +16,7 @@ This reference owns the CPU search schema, identity encoding and logical RNG pro
 | `tsp_hpc.reproducibility.random_streams.derive_stream(root_seed, role, *logical_ids)` | Plan a role-specific stream without consuming RNG state |
 | `stream.generator()` | Create fresh, privately owned NumPy `Generator(PCG64(seed))` state |
 
-[fixed-work.json](../examples/manifests/fixed-work.json) is a planning example: one NN plan, two GA plans and four SA plans (two repetitions × two backends). Its `unit-square` alias is not the saved square’s content ID, and SA has no registered solver. For four executable NN trials, [run `nn-fixed-work.json`](usage.md#run-a-manifest).
+[fixed-work.json](../examples/manifests/fixed-work.json) is a planning example: one NN plan, two GA plans and four SA plans (two repetitions × two backends). Its `unit-square` alias is not the saved square’s content ID. For executable examples, see [NN](usage.md#run-a-manifest) and [serial SA](usage.md#run-serial-sa). Name `reversal-threaded-v1` explicitly for multicore SA.
 
 Run this from the repository root in the installed environment:
 
@@ -87,7 +87,7 @@ Parameter defaults/ranges and work semantics are defined in the [algorithm speci
 
 Zero-work plans are not dropped. For GA/SA the work field may be omitted when a finite positive `time_limit_s` is supplied. Timed SA additionally resolves integer `time_check_interval_proposals >= 1` (default `256`); it is rejected without a time limit. NN always retains an explicit finite start list. Time limits apply once per NN batch or once per independent population/chain, not to the whole campaign.
 
-Time/history normalization preserves fixed-work IDs; disabled history omits `history_policy`. Readers without time/history support must reject those requests rather than interpreting them as fixed work. Enabled policy defaults and all supplied limits enter search identity, but not RNG derivation. See [sampling and stopping](contracts.md#solver-results-and-progress). The registered runner persists these requests using envelope v3. Planning validates scientific configurations independently of runtime availability; execution must resolve a registered implementation. Other variants and extra parameters remain errors.
+Time/history normalization preserves fixed-work IDs; disabled history omits `history_policy`. Readers without time/history support must reject those requests rather than interpreting them as fixed work. Enabled policy defaults and all supplied limits enter search identity, but not RNG derivation. See [sampling and stopping](contracts.md#solver-results-and-progress). The runner uses envelope v4 for campaigns requesting multicore SA, and v3 otherwise. Planning validates scientific configurations independently of runtime availability; execution must resolve a registered implementation. Other variants and extra parameters remain errors.
 
 ### Execution configurations
 

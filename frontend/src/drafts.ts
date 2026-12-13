@@ -2,10 +2,12 @@ import { wireGuard } from './wire.ts';
 import type { DistanceMode, ScientificConfiguration } from './contracts.ts';
 
 import { validGaFields, type GaFields } from './experiments/ga.ts';
+import { validSaFields, type SaFields } from './experiments/sa.ts';
 
 export interface ConfigurationDraft {
-  algorithm?: 'ga' | 'nn';
+  algorithm?: 'ga' | 'nn' | 'sa';
   ga?: GaFields;
+  sa?: SaFields;
   backend?: 'serial' | 'multicore';
   threads?: number;
   implementations: string[];
@@ -43,15 +45,20 @@ export function isConfigurationDraft(value: unknown): value is ConfigurationDraf
   const draft = value as Record<string, unknown>;
   return (
     Object.keys(draft)
-      .filter((key) => !['backend', 'threads', 'algorithm', 'ga', 'startsMode'].includes(key))
+      .filter((key) => !['backend', 'threads', 'algorithm', 'ga', 'sa', 'startsMode'].includes(key))
       .sort()
       .join(',') === fields.join(',') &&
     (draft.startsMode === undefined ||
       draft.startsMode === 'auto' ||
       draft.startsMode === 'explicit') &&
-    (draft.algorithm === undefined || draft.algorithm === 'nn' || draft.algorithm === 'ga') &&
+    (draft.algorithm === undefined ||
+      draft.algorithm === 'nn' ||
+      draft.algorithm === 'ga' ||
+      draft.algorithm === 'sa') &&
     (draft.ga === undefined || validGaFields(draft.ga)) &&
+    (draft.sa === undefined || validSaFields(draft.sa)) &&
     (draft.algorithm !== 'ga' || (draft.ga !== undefined && draft.backend === 'serial')) &&
+    (draft.algorithm !== 'sa' || draft.sa !== undefined) &&
     (draft.backend === undefined || draft.backend === 'serial' || draft.backend === 'multicore') &&
     (draft.threads === undefined ||
       (typeof draft.threads === 'number' &&

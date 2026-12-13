@@ -1,0 +1,49 @@
+{
+  "kind": "cpu-sa-multiprocess",
+  "hostname": "aion-0242",
+  "arguments": {
+    "cities": 4096,
+    "chains": 512,
+    "proposals": 524288,
+    "workers": 1,
+    "threads": 1,
+    "repeats": 3,
+    "distance": "on_demand"
+  },
+  "affinity_groups": [
+    [
+      60
+    ]
+  ],
+  "coordinate_checksum": "e46342b5baf01646feabb91b9db178df27426e09f6122b2a7369c3f9b7d121d2",
+  "ordered_result_sha256": "9534f34a148f1099e8a79c6cdcc64b3cdfc1eedba5fdcce98733c2f78af96779",
+  "replay_identical": true,
+  "validated_chains_per_repeat": 512,
+  "cost_summary": {
+    "min": 230.80480181561617,
+    "median": 236.38605203198944,
+    "max": 242.5604118097045
+  },
+  "preparation_s": 9.332762325648218,
+  "runs": [
+    {
+      "wall_including_ipc_s": 1574.341815058142,
+      "worker_batch_wall_s": [
+        1574.311243453063
+      ]
+    },
+    {
+      "wall_including_ipc_s": 1577.8790137148462,
+      "worker_batch_wall_s": [
+        1577.8593983543105
+      ]
+    },
+    {
+      "wall_including_ipc_s": 1579.79093700042,
+      "worker_batch_wall_s": [
+        1579.7695656712167
+      ]
+    }
+  ],
+  "median_wall_including_ipc_s": 1577.8790137148462
+}

@@ -127,8 +127,15 @@ class PreflightStore:
                 raise InterfaceError("invalid_plan", "Work/parameter counts must be exactly safe wire integers.", 422)
             population_bytes = (config["parameters"].get("population_size", 1) * record.instance.n_cities * 8 * 6)
             from tsp_hpc.solvers.resources import nn_scratch_bytes
-            scratch = (nn_scratch_bytes(record.instance.n_cities, len(logical), threads)
-                       if algorithm == "nn" else population_bytes)
+            if algorithm == "nn":
+                scratch = nn_scratch_bytes(record.instance.n_cities, len(logical), threads)
+            elif algorithm == "sa":
+                # Retained results plus simultaneous current/best tours. This is
+                # an array estimate, not a bound on Python/Numba process RSS.
+                active = min(threads, len(logical)) if config["backend"] == "multicore" else 1
+                scratch = 8 * record.instance.n_cities * (3 * len(logical) + 2 * active + 3)
+            else:
+                scratch = population_bytes
             if matrix + scratch > self.limits.max_worker_memory_bytes // 2:
                 raise InterfaceError("resource_limit", "Conservative solver-array estimate exceeds worker memory policy.", 413)
             allowance = budget.get("time_limit_s")

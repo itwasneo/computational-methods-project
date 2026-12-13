@@ -1,0 +1,48 @@
+{
+  "environment": "Ubuntu 24.04 WSL; locked CPU dependencies; warnings treated as errors",
+  "locked_python_suite": {
+    "tests": 1574,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 23,
+    "passed": 1551
+  },
+  "additional_focused_checks": {
+    "rounded_serial_and_multicore": "80 passed, 23 GPU skips",
+    "rounded_parallel_after_test_expansion": "27 passed",
+    "multigpu_partition_unit_tests": "4 passed (including NCCL validation corruption check)"
+  },
+  "limitations": [
+    "CPU suite skips real GPU tests",
+    "CUDA and multi-GPU pilots are not registered runner backends",
+    "NCCL pilot compares a final minimum only; it does not exchange or change tours"
+  ],
+  "cuda_installed_wheel": {
+    "tests": 521,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 521
+  },
+  "chromium_mounted": {
+    "tests": 23,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 23
+  },
+  "firefox_mounted": {
+    "tests": 23,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "passed": 22
+  },
+  "chromium_acceptance": {
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 8
+  }
+}

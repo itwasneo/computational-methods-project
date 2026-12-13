@@ -177,7 +177,7 @@
 <section class="experiment-app" aria-labelledby="experiment-heading">
   <h1 id="experiment-heading">Experiment workspace</h1>
   <p>
-    Generate or load an instance, review a native NN or GA experiment, then analyze and inspect
+    Generate or load an instance, review a native NN, GA, or SA experiment, then analyze and inspect
     validated results.
   </p>
   {#if !view.connected}

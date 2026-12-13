@@ -1,4 +1,4 @@
-"""Runner-v1/v2/v3 validation and scalar projection, independent of table storage.
+"""Runner-v1/v2/v3/v4 validation and scalar projection, independent of table storage.
 
 Rebuild plans through the shared manifest rules; check recorded structure and
 identities, not objective costs without original instance artifacts.
@@ -21,8 +21,8 @@ from tsp_hpc.solvers.results import WorkCounters
 from tsp_hpc.solvers.validation import aggregate_results, decode_result, validate_nested_duration as _less_equal
 
 TRIAL_FIELDS = set("schema_version record_type campaign_id attempt_id started_at requested_plan effective_execution execution_id runtime input setup_policy max_matrix_bytes adapter outcome result error timings".split())
-PHASES = set("input_time_s distance_preparation_wall_time_s distance_warmup_time_s preprocessing_time_s solver_warmup_time_s solve_wall_time_s search_time_s solver_validation_time_s runner_validation_time_s pre_persistence_time_s failed_phase_time_s".split())
-METRICS = ("search_time_s", "preprocessing_time_s", "distance_warmup_time_s", "solver_warmup_time_s",
+PHASES = set("input_time_s distance_preparation_wall_time_s distance_warmup_time_s preprocessing_time_s solver_warmup_time_s solve_wall_time_s batch_wall_time_s search_time_s solver_validation_time_s runner_validation_time_s pre_persistence_time_s failed_phase_time_s".split())
+METRICS = ("search_time_s", "batch_wall_time_s", "preprocessing_time_s", "distance_warmup_time_s", "solver_warmup_time_s",
            "solver_validation_time_s", "runner_validation_time_s", "pre_persistence_time_s",
            "persistence_time_s", "end_to_end_time_s")
 
@@ -109,7 +109,7 @@ def _runtime(runtime, schema_version):
     fields = {"versions", "source", "platform", "machine", "processor", "cpu_count",
               "memory", "runner_workers", "solver_threads", "cpu_affinity", "environment"}
     require_fields(runtime, fields | ({"build"} if schema_version >= 2 else set()),
-                   {"compiler"} if schema_version == 3 else set())
+                   {"compiler"} if schema_version >= 3 else set())
     if "compiler" in runtime:
         validate_compiler_observation(runtime["compiler"])
     require_fields(runtime["versions"], {"python", "tsp_hpc", "numpy", "numba", "llvmlite"})
@@ -199,7 +199,9 @@ def _resource_observation(record, search, effective):
     if resources["workers"] != 1 or record["runtime"]["solver_threads"] != resources["threads_per_worker"]:
         raise ValueError("effective execution and observed thread limit disagree")
     if effective["backend"] == "multicore":
-        if search["algorithm"] != "nn" or search["record_history"] or "time_limit_s" in search["budget"]:
+        if (search["algorithm"] not in ("nn", "sa") or
+                (search["algorithm"] == "sa" and record["schema_version"] < 4) or
+                search["record_history"] or "time_limit_s" in search["budget"]):
             raise ValueError("unsupported multicore stopping/history semantics")
         native = record.get("native_execution")
         if not native or not native["verified"] or not any(d["options"]["nogil"] for d in native["dispatchers"]):
@@ -247,13 +249,20 @@ def _completed(record, search, effective):
         if adapter[key] != value:
             raise ValueError("adapter metadata mismatch")
     times = record["timings"]
-    _timings(times, PHASES - {"failed_phase_time_s"}, PHASES - {"failed_phase_time_s"})
+    concurrent = effective["backend"] == "multicore" and search["algorithm"] == "sa"
+    required = PHASES - {"failed_phase_time_s", "batch_wall_time_s"}
+    if concurrent:
+        required = (required - {"search_time_s", "solver_validation_time_s"}) | {"batch_wall_time_s"}
+    _timings(times, required, required)
     for key, phase in (("jit_warmup_time_s", "distance_warmup_time_s"),
                        ("preprocessing_time_s", "preprocessing_time_s"),
                        ("solver_warmup_time_s", "solver_warmup_time_s")):
         if require_number(adapter[key]) != times[phase]:
             raise ValueError("adapter timing mismatch")
-    _less_equal(times["search_time_s"] + times["solver_validation_time_s"], times["solve_wall_time_s"])
+    if concurrent:
+        _less_equal(times["batch_wall_time_s"], times["solve_wall_time_s"])
+    else:
+        _less_equal(times["search_time_s"] + times["solver_validation_time_s"], times["solve_wall_time_s"])
     _less_equal(times["distance_warmup_time_s"] + times["preprocessing_time_s"], times["distance_preparation_wall_time_s"])
     observed = math.fsum(times[key] for key in ("input_time_s", "distance_preparation_wall_time_s",
                                                 "solver_warmup_time_s", "solve_wall_time_s", "runner_validation_time_s"))
@@ -293,7 +302,7 @@ def _failed(record, effective):
     if record["result"] is not None:
         raise ValueError("failed trial cannot carry an accepted result")
     error = record["error"]
-    require_fields(error, {"phase", "type", "message", "reported_work"} | ({"logical_index"} if record["schema_version"] == 3 else set()))
+    require_fields(error, {"phase", "type", "message", "reported_work"} | ({"logical_index"} if record["schema_version"] >= 3 else set()))
     if error["phase"] not in ("capability", "input", "distance_preparation", "solver_warmup", "solve", "validation"):
         raise ValueError("unknown failure phase")
     if (effective is None) != (error["phase"] == "capability"):
@@ -317,7 +326,11 @@ def _logical_results(record, plan):
     if completed and len(entries) != len(invocations):
         raise ValueError("completed trial is missing logical results")
     results = []
-    keys = {"solve_wall_time_s", "search_time_s", "solver_validation_time_s", "runner_validation_time_s"}
+    concurrent = (record["schema_version"] >= 4 and plan.search["algorithm"] == "sa"
+                  and plan.execution["backend"] == "multicore")
+    keys = {"solve_wall_time_s", "search_time_s", "solver_validation_time_s"}
+    if not concurrent:
+        keys.add("runner_validation_time_s")
     for entry, expected in zip(entries, invocations):
         require_fields(entry, {*expected, "result", "timings"})
         if canonical_json({key: entry[key] for key in expected}) != canonical_json(expected):
@@ -325,15 +338,22 @@ def _logical_results(record, plan):
         times = entry["timings"]
         _timings(times, keys, keys)
         _less_equal(times["search_time_s"] + times["solver_validation_time_s"], times["solve_wall_time_s"])
+        if concurrent:
+            _less_equal(times["solve_wall_time_s"], record["timings"]["batch_wall_time_s"])
         results.append(decode_result(entry["result"], plan.search, search_time_s=times["search_time_s"],
                                      validation_time_s=times["solver_validation_time_s"]))
-    for key in keys:
-        total = math.fsum(entry["timings"][key] for entry in entries)
-        if not math.isclose(total, record["timings"].get(key, 0.), rel_tol=1e-10, abs_tol=1e-9):
-            raise ValueError("logical timing total disagrees with trial")
+    if not concurrent:
+        for key in keys:
+            total = math.fsum(entry["timings"][key] for entry in entries)
+            if not math.isclose(total, record["timings"].get(key, 0.), rel_tol=1e-10, abs_tol=1e-9):
+                raise ValueError("logical timing total disagrees with trial")
     if not completed:
         error = record["error"]
         index = error["logical_index"]
+        if concurrent:
+            if entries or index is not None:
+                raise ValueError("failed concurrent batch cannot retain partial results")
+            return None
         if error["phase"] in ("solve", "validation"):
             if index is None:
                 if len(entries) != len(invocations):
@@ -365,8 +385,8 @@ def _logical_results(record, plan):
 
 def trial_row(record):
     """Validate one trial and project only the analysis table's scalar metadata."""
-    require_fields(record, TRIAL_FIELDS | ({"budget_scope", "logical_results"} if record["schema_version"] == 3 else set()),
-                   {"native_execution"} if record["schema_version"] == 3 else set())
+    require_fields(record, TRIAL_FIELDS | ({"budget_scope", "logical_results"} if record["schema_version"] >= 3 else set()),
+                   {"native_execution"} if record["schema_version"] >= 3 else set())
     require_uuid(record["campaign_id"])
     require_uuid(record["attempt_id"])
     if datetime.fromisoformat(record["started_at"]).utcoffset() is None:
@@ -390,11 +410,11 @@ def trial_row(record):
     work, cost, tour_digest, status = None, None, None, None
     if record["outcome"] == "completed":
         _completed(record, search, effective)
-        work, cost, tour_digest, status = (_logical_results(record, plan) if record["schema_version"] == 3
+        work, cost, tour_digest, status = (_logical_results(record, plan) if record["schema_version"] >= 3
                                            else _result(record["result"], search))
     elif record["outcome"] == "failed":
         _failed(record, effective)
-        if record["schema_version"] == 3:
+        if record["schema_version"] >= 3:
             _logical_results(record, plan)
     else:
         raise ValueError("unknown outcome")
@@ -416,7 +436,7 @@ def trial_row(record):
     if work is not None:
         logical_work = ([{key: entry[key] for key in ("kind", "logical_id")} |
                          {key: entry["result"][key] for key in ("work", "status", "termination_reason")}
-                         for entry in entries] if record["schema_version"] == 3 else
+                         for entry in entries] if record["schema_version"] >= 3 else
                         [{"kind": "batch", "logical_id": None, "work": work, "status": status,
                           "termination_reason": record["result"]["termination_reason"]}])
     overshoot = None if time_limit is None or work is None else math.fsum(
@@ -438,7 +458,7 @@ def trial_row(record):
         "budget_mode": "work" if time_limit is None else "time" if work_count is None else "work_and_time",
         "time_limit_s": time_limit, "time_overshoot_s": overshoot,
         "logical_search_count": len(plan.invocations()),
-        "completed_logical_searches": len(entries) if record["schema_version"] == 3 else int(work is not None),
+        "completed_logical_searches": len(entries) if record["schema_version"] >= 3 else int(work is not None),
         "history_recorded": search["record_history"],
         "history_policy_json": None if not search["record_history"] else canonical_json(search["history_policy"]),
         "history_points": sum(len(entry["result"]["history"] or []) for entry in entries),

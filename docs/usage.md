@@ -60,6 +60,58 @@ work. Even an empty runner workload follows full setup policy. Explicit trusted 
 registries support [adapter integration](development.md#solver-registration-and-conformance),
 not caller-supplied imports or fallback algorithms.
 
+### Comparing solver inputs
+
+NN, GA and CPU SA use the same `tsp-hpc run` command, manifest structure,
+instance binding, distance-mode and resource settings, and output/analysis
+workflow. Their search-specific settings differ:
+
+| | NN | GA | SA |
+|---|---|---|---|
+| Independent work | ordered `start_cities` | ordered `logical_search_ids` (populations) | ordered `logical_search_ids` (chains) |
+| Work limit | the start list | `max_generations` per population | `max_proposals` per chain |
+| Parameters | none | population, tournament and elite sizes; crossover and mutation probabilities | initial and minimum temperature, cooling factor, cost-check interval |
+| Serial time limit and history | supported | supported | supported |
+| Fixed-work multicore | supported | not registered | supported |
+
+`solver_seed` and repetitions belong to the shared experiment. The GA and SA
+logical IDs derive reproducible per-search seeds; NN enumerates starts. An
+optional SA time limit has a proposal checkpoint interval, so it can overshoot.
+The multicore implementations do not support timed stopping or history.
+Work units differ across algorithms; equal numeric budgets are not equal work.
+The CUDA pilot is a separate experimental API, not a runner execution backend.
+
+## Run serial SA
+
+The supplied square example runs two independently seeded serial chains with
+1,000 proposals each and records best-so-far history:
+
+```bash
+uv run --locked tsp-hpc run examples/manifests/sa-fixed-work.json \
+  --instance instance-v1-434c24120a05da693ed0f22582acc664ddef0f054a900905b4cf275ba68f5699=examples/instances/square.json \
+  --output results/sa.jsonl
+uv run --locked --group analysis tsp-hpc analyze results/sa.jsonl \
+  --manifest examples/manifests/sa-fixed-work.json \
+  --references examples/references/square.json --output results/sa-report
+```
+
+Create `results/` first and choose new output paths. CPU SA supports both unrounded
+`euclidean_2d` and per-edge rounded `tsplib_euc_2d`. Proposals are scored using
+four edges, while applying an accepted segment reversal can take O(n). Each
+chain cools after every proposal and returns an independently checked best tour.
+For background, see Kirkpatrick, Gelatt and Vecchi,
+[*Optimization by Simulated Annealing*](https://doi.org/10.1126/science.220.4598.671)
+(1983), and Croes, [*A Method for Solving Traveling-Salesman Problems*](https://doi.org/10.1287/opre.6.6.791)
+(1958) for historical TSP exchange context. This implementation follows the team's
+specified variant, not a claimed reproduction of either paper.
+The fixed-work `reversal-threaded-v1` backend runs ordered chains in threads.
+Specify the multicore backend and thread count explicitly. It rejects time limits
+and histories. Its v4 record reports `batch_wall_time_s` separately; overlapping
+per-chain durations must not be summed as elapsed wall time.
+The [threaded example](../examples/manifests/sa-threaded-fixed-work.json) fixes
+the same two logical chains at one and two threads; the latter requires at least
+two allowed CPUs. It is a correctness example, not a scaling benchmark.
+
 ## Analyze result shards
 
 ```bash
@@ -101,7 +153,8 @@ Review paths and provenance before sharing reports.
 
 ### Validation and comparison rules
 
-The reader accepts runner envelopes v1/v2 (fixed-work NN) and v3 (logical outcomes).
+The reader accepts runner envelopes v1/v2 (fixed-work NN), v3 (logical outcomes,
+including multicore NN) and v4 (including concurrent SA batches).
 Shared manifest reconstruction checks IDs/seeds/streams; validation covers tour structure,
 actual work, stopping/history, metadata, reduction, timings, summary counts and receipts.
 Historical implementations need not be installed. Record validation does **not**
@@ -206,7 +259,10 @@ interrupts and persistence errors abort the campaign.
 Timings are successful phase observations; absent failure fields mean unknown, not zero.
 Distance-preparation wall time includes helper warm-up and preprocessing; solve wall time
 includes wrapper overhead, search and solver validation. Runner validation is additional.
-These nested fields **overlap**. Logical timings sum accepted entries only.
+These nested fields **overlap**. In v3, logical timings sum accepted entries.
+For a v4 concurrent SA batch, `batch_wall_time_s` is observed separately and
+the aggregate search/solver-validation clocks are absent; individual chain clocks
+overlap. A failed batch retains no partial chain results.
 
 `pre_persistence_time_s` ends before trial serialization. Summary receipts span trial
 entry through that line's `fsync`; persistence time includes serialization/write/flush/
@@ -242,7 +298,7 @@ machine-code origin, absence of embedded object-mode regions, hardware identity 
 
 ## Build provenance
 
-`runtime.build` (v2/v3) contains `schema_version: 1`, `method`, `status` and nullable
+`runtime.build` (v2/v3/v4) contains `schema_version: 1`, `method`, `status` and nullable
 `identity`; `runtime.source` retains revision/dirty observations.
 
 | Evidence | Method / status | Treatment |

@@ -1,0 +1,138 @@
+{
+  "16729664": {
+    "allocated_resources": "billing=15,cpu=16,mem=12G,node=1",
+    "elapsed": "00:05:06",
+    "exit_code": "0:0",
+    "job_id": "16729664",
+    "node": "aion-0242",
+    "state": "COMPLETED"
+  },
+  "16729665": {
+    "allocated_resources": "billing=9,cpu=8,mem=8G,node=1",
+    "elapsed": "00:10:01",
+    "exit_code": "0:0",
+    "job_id": "16729665",
+    "node": "aion-0253",
+    "state": "COMPLETED"
+  },
+  "16729673": {
+    "allocated_resources": "billing=27,cpu=32,mem=16G,node=1",
+    "elapsed": "00:02:43",
+    "exit_code": "0:0",
+    "job_id": "16729673",
+    "node": "aion-0174",
+    "state": "COMPLETED"
+  },
+  "16729676": {
+    "allocated_resources": "billing=50,cpu=64,mem=24G,node=1",
+    "elapsed": "00:02:30",
+    "exit_code": "0:0",
+    "job_id": "16729676",
+    "node": "aion-0195",
+    "state": "COMPLETED"
+  },
+  "16729702": {
+    "allocated_resources": "billing=1,cpu=1,mem=1500M,node=1",
+    "elapsed": "01:19:04",
+    "exit_code": "0:0",
+    "job_id": "16729702",
+    "node": "aion-0242",
+    "state": "COMPLETED"
+  },
+  "16729703": {
+    "allocated_resources": "billing=9,cpu=8,mem=8G,node=1",
+    "elapsed": "00:01:10",
+    "exit_code": "0:0",
+    "job_id": "16729703",
+    "node": "aion-0272",
+    "state": "COMPLETED"
+  },
+  "16729848": {
+    "allocated_resources": "billing=50,cpu=64,mem=24G,node=1",
+    "elapsed": "00:03:06",
+    "exit_code": "0:0",
+    "job_id": "16729848",
+    "node": "aion-0179",
+    "state": "COMPLETED"
+  },
+  "16729851": {
+    "allocated_resources": "billing=27,cpu=32,mem=16G,node=1",
+    "elapsed": "00:05:12",
+    "exit_code": "0:0",
+    "job_id": "16729851",
+    "node": "aion-0174",
+    "state": "COMPLETED"
+  },
+  "16729854": {
+    "allocated_resources": "billing=15,cpu=16,mem=12G,node=1",
+    "elapsed": "00:10:12",
+    "exit_code": "0:0",
+    "job_id": "16729854",
+    "node": "aion-0242",
+    "state": "COMPLETED"
+  },
+  "16729857": {
+    "allocated_resources": "billing=9,cpu=8,mem=8G,node=1",
+    "elapsed": "00:19:57",
+    "exit_code": "0:0",
+    "job_id": "16729857",
+    "node": "aion-0242",
+    "state": "COMPLETED"
+  },
+  "16729860": {
+    "allocated_resources": "billing=1,cpu=1,mem=1500M,node=1",
+    "elapsed": "02:39:13",
+    "exit_code": "0:0",
+    "job_id": "16729860",
+    "node": "aion-0086",
+    "state": "COMPLETED"
+  },
+  "16729898": {
+    "allocated_resources": "billing=50,cpu=64,mem=24G,node=1",
+    "elapsed": "00:05:16",
+    "exit_code": "0:0",
+    "job_id": "16729898",
+    "node": "aion-0189",
+    "state": "COMPLETED"
+  },
+  "16729904": {
+    "allocated_resources": "billing=27,cpu=32,mem=16G,node=1",
+    "elapsed": "00:09:26",
+    "exit_code": "0:0",
+    "job_id": "16729904",
+    "node": "aion-0293",
+    "state": "COMPLETED"
+  },
+  "16729907": {
+    "allocated_resources": "billing=15,cpu=16,mem=12G,node=1",
+    "elapsed": "00:17:53",
+    "exit_code": "0:0",
+    "job_id": "16729907",
+    "node": "aion-0210",
+    "state": "COMPLETED"
+  },
+  "6523344": {
+    "allocated_resources": "billing=229,cpu=28,energy=25931,gres/gpu:volta=4,gres/gpu=4,mem=48G,node=1",
+    "elapsed": "00:02:52",
+    "exit_code": "0:0",
+    "job_id": "6523344",
+    "node": "iris-176",
+    "state": "COMPLETED"
+  },
+  "6523349": {
+    "allocated_resources": "billing=229,cpu=28,energy=54935,gres/gpu:volta=4,gres/gpu=4,mem=48G,node=1",
+    "elapsed": "00:06:02",
+    "exit_code": "0:0",
+    "job_id": "6523349",
+    "node": "iris-176",
+    "state": "COMPLETED"
+  },
+  "6523363": {
+    "allocated_resources": "billing=229,cpu=28,energy=108947,gres/gpu:volta=4,gres/gpu=4,mem=48G,node=1",
+    "elapsed": "00:12:06",
+    "exit_code": "0:0",
+    "job_id": "6523363",
+    "node": "iris-176",
+    "state": "COMPLETED"
+  }
+}

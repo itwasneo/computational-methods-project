@@ -52,6 +52,16 @@ def test_native_multicore_review_worker_publication_and_resource_binding(job_cli
     assert job_client.submit(plan)["job"]["job_id"] == job["job_id"]  # Durable original-key retry.
 
 
+def test_sa_preflight_bounds_concurrent_chain_arrays(job_client):
+    threads = min(2, available_threads())
+    plan = job_client.review(algorithm="sa", backend="multicore", threads_per_worker=threads,
+        implementations=["reversal-threaded-v1"], parameters={},
+        budget={"max_proposals": 10}, logical_search_ids=["a", "b", "c"],
+        record_history=False, history_policy=None)
+    assert plan["estimated_solver_scratch_bytes"] == 8 * 4 * (3 * 3 + 2 * threads + 3)
+    assert [entry["logical_id"] for entry in plan["trials"][0]["invocations"]] == ["a", "b", "c"]
+
+
 @pytest.mark.parametrize("changes", [
     {"record_history": True}, {"budget": {"start_cities": [0], "time_limit_s": .01}},
     {"threads_per_worker": True}, {"threads_per_worker": 9},

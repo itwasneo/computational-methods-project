@@ -184,15 +184,16 @@ def test_trial_setup_is_fresh_and_seeded_only_after_warmup(tmp_path, monkeypatch
         np.testing.assert_array_equal(before, after)
 
 
-@pytest.mark.parametrize("unsupported", ["sa", "multicore", "implementation"])
+@pytest.mark.parametrize("unsupported", ["sa-multicore", "multicore", "implementation"])
 def test_unavailable_capabilities_are_failure_records_without_setup(tmp_path, monkeypatch, unsupported):
     _, manifest, bindings, output = campaign(tmp_path)
     document = manifest.to_dict()
     experiment = document["experiments"][0]
-    if unsupported == "sa":
-        experiment["algorithm"] = unsupported
+    if unsupported == "sa-multicore":
+        experiment["algorithm"] = "sa"
         experiment.pop("variant")
         experiment["budget"] = {"max_proposals": 0}
+        experiment["executions"][0]["backend"] = "multicore"
     elif unsupported == "multicore":
         experiment["executions"][0]["backend"] = "multicore"
     elif unsupported == "implementation":
