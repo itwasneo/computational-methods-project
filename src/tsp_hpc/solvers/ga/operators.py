@@ -64,19 +64,38 @@ def swap_mutation(child, rng):
 
 
 @njit(cache=True, fastmath=False)
+def plan_offspring(costs, tournament_size, crossover_probability, mutation_probability, size, rng):
+    """Draw all decisions for one child in baseline order."""
+    parent_a = tournament_select(costs, tournament_size, rng)
+    parent_b = tournament_select(costs, tournament_size, rng)
+    start = end = -1
+    first = second = -1
+    if rng.random() < crossover_probability:
+        a, b = _distinct_pair(size + 1, rng)
+        start, end = min(a, b), max(a, b)
+    if rng.random() < mutation_probability:
+        first, second = _distinct_pair(size, rng)
+    return parent_a, parent_b, start, end, first, second
+
+
+@njit(cache=True, fastmath=False)
+def apply_offspring(population, plan, child, copied):
+    parent_a, parent_b, start, end, first, second = plan
+    if start >= 0:
+        ordered_crossover(population[parent_a], population[parent_b], start, end, child, copied)
+    else:
+        child[:] = population[parent_a]
+    if first >= 0:
+        child[first], child[second] = child[second], child[first]
+
+
+@njit(cache=True, fastmath=False)
 def make_offspring(population, costs, tournament_size, crossover_probability,
                    mutation_probability, child, copied, rng):
     """Construct one child using two independent tournaments and operator draws."""
-    parent_a = population[tournament_select(costs, tournament_size, rng)]
-    parent_b = population[tournament_select(costs, tournament_size, rng)]
-    if rng.random() < crossover_probability:
-        first, second = _distinct_pair(len(child) + 1, rng)
-        ordered_crossover(parent_a, parent_b, min(first, second), max(first, second),
-                          child, copied)
-    else:
-        child[:] = parent_a
-    if rng.random() < mutation_probability:
-        swap_mutation(child, rng)
+    plan = plan_offspring(costs, tournament_size, crossover_probability,
+                          mutation_probability, len(child), rng)
+    apply_offspring(population, plan, child, copied)
 
 
 @njit(cache=True, fastmath=False)

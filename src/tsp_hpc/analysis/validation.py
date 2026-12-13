@@ -199,7 +199,7 @@ def _resource_observation(record, search, effective):
     if resources["workers"] != 1 or record["runtime"]["solver_threads"] != resources["threads_per_worker"]:
         raise ValueError("effective execution and observed thread limit disagree")
     if effective["backend"] == "multicore":
-        if search["algorithm"] != "nn" or search["record_history"] or "time_limit_s" in search["budget"]:
+        if search["record_history"] or "time_limit_s" in search["budget"]:
             raise ValueError("unsupported multicore stopping/history semantics")
         native = record.get("native_execution")
         if not native or not native["verified"] or not any(d["options"]["nogil"] for d in native["dispatchers"]):
