@@ -51,7 +51,7 @@ export function isConfigurationDraft(value: unknown): value is ConfigurationDraf
       draft.startsMode === 'explicit') &&
     (draft.algorithm === undefined || draft.algorithm === 'nn' || draft.algorithm === 'ga') &&
     (draft.ga === undefined || validGaFields(draft.ga)) &&
-    (draft.algorithm !== 'ga' || (draft.ga !== undefined && draft.backend === 'serial')) &&
+    (draft.algorithm !== 'ga' || draft.ga !== undefined) &&
     (draft.backend === undefined || draft.backend === 'serial' || draft.backend === 'multicore') &&
     (draft.threads === undefined ||
       (typeof draft.threads === 'number' &&

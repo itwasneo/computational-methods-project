@@ -22,7 +22,7 @@ uv run --locked --extra interface python tools/local_app.py
 ```
 
 This owner command explicitly enables local jobs, with one active worker process.
-The browser and API configure serial GA, serial NN, and fixed-work multicore NN. The launcher creates a read workspace at
+The browser and API configure serial and fixed-work multicore GA and NN. The launcher creates a read workspace at
 `data/generated/app-inputs` and a separate private execution root at
 `results/app-output`. Override them with `--workspace PATH --execution-root PATH`;
 roots must be disjoint. Put saved instances/references or CLI result shards in the read
@@ -47,7 +47,10 @@ not bundled frontend delivery from an installed wheel. Numerical-only installati
    repetitions and a decimal uint64 solver seed. You can reuse the same input snapshot for both algorithms.
    - **Nearest neighbour:** enter ordered start cities. Serial is the default; fixed-work multicore
      NN also accepts a thread count, but not a time limit or history. See [resource limits](exact-and-multicore.md).
-   - **Genetic algorithm:** select serial GA. Enter unique comma-separated population IDs (in logical order),
+   - **Genetic algorithm:** choose serial GA or Multicore (fixed work).
+     For multicore GA, enable the generation limit and set the solver thread count.
+     Threads construct and score children within each population. Choose serial GA for time limits or progress history.
+     Enter unique comma-separated population IDs (in logical order),
      population/tournament sizes, elite count, and crossover/mutation probabilities. Each ID is an independent
      population with its own derived seed, not a thread or repetition. Set a generation limit, a time limit,
      or both. Zero generations evaluates the initial population; for a time-only run, uncheck the generation

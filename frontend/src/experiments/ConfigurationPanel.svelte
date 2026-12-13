@@ -268,8 +268,8 @@
           Execution backend
           <select bind:value={backend} onchange={backendChanged}>
             <option value="serial" disabled={!supports(algorithm, 'serial')}>Serial</option>
-            <option value="multicore" disabled={algorithm !== 'nn' || !supports('nn', 'multicore')}>
-              Multicore NN (fixed work)
+            <option value="multicore" disabled={!supports(algorithm, 'multicore')}>
+              Multicore (fixed work)
             </option>
           </select>
         </label>

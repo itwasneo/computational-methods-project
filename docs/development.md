@@ -92,7 +92,7 @@ conformance, fault-injection and installed-process coverage even when workflows 
 | `reproducibility` | Identities, logical RNG streams, build/native observations |
 | `solvers` | Configuration, registry, results, stopping/history, validation and conformance |
 | `solvers/nn` | Adapter and explicitly named native implementations |
-| `solvers/ga` | Serial GA adapter, native generation steps and permutation operators |
+| `solvers/ga` | Serial and threaded GA adapters, native generation steps and permutation operators |
 | `experiments` | Manifest planning and sequential trial orchestration over registered execution backends |
 | `analysis` | Record validation, lazy sources, tables/comparisons and reports |
 | `interface` | Authority, snapshots, preflight, durable jobs/worker, publication/query adapters |
@@ -116,7 +116,8 @@ the installed registry so historical records remain readable.
 
 `SolverRegistry` contains immutable `SolverSpec` entries and explicit defaults.
 `default_registry()` registers serial NN (`visited-scan-v1` and `remaining-array-v1`),
-serial GA (`serial-generational-v1`), and fixed-work multicore NN (`visited-scan-threaded-v1`).
+serial GA (`serial-generational-v1`), and fixed-work multicore NN (`visited-scan-threaded-v1`)
+and GA (`generational-threaded-v1`).
 It performs no filesystem/plugin discovery. Add concrete registrations there, never placeholders
 or imports that silently fall back. Test-only scripted GA/SA adapters are non-native
 orchestration fixtures, not algorithms or advertised capabilities.
@@ -142,8 +143,8 @@ nopython signatures with serial strict-math options, not a baseline alias around
 callable. Unsupported objectives/backends/time/history requests must fail explicitly.
 
 Multicore factories additionally accept `threads=` and expose that configured limit
-as `.threads`; the runner validates it against requested resources. Current multicore
-NN uses bounded GIL-free native calls, not `prange`; see the [resource and reference
+as `.threads`; the runner validates it against requested resources. Multicore
+NN and GA use bounded GIL-free native calls. See the [resource and reference
 contracts](exact-and-multicore.md). Unsupported timed/history combinations are tested
 for explicit rejection, not advertised as implemented.
 

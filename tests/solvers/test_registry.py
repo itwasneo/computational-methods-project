@@ -23,6 +23,7 @@ def test_production_registry_exposes_real_solvers_and_detached_capabilities():
     descriptions = registry.capabilities()
     assert [entry["implementation"] for entry in descriptions] == [
         "visited-scan-v1", "remaining-array-v1", "serial-generational-v1", "visited-scan-threaded-v1",
+        "generational-threaded-v1",
     ]
     assert registry.resolve("nn", timed=True, record_history=True).implementation == "visited-scan-v1"
     ga = registry.resolve("ga", timed=True, record_history=True)
