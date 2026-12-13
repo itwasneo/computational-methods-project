@@ -54,6 +54,30 @@ def test_real_batch_preserves_order_work_and_separate_wall_time(serial_campaign)
     assert row["search_time_s"] != row["search_time_s"]  # missing, not a sum of overlapping clocks
 
 
+def test_mixed_campaign_batches_sa_chains_but_not_ga_populations(serial_campaign):
+    manifest, bindings, output = campaign(serial_campaign)
+    document = manifest.to_dict()
+    _, ga_manifest, _, _ = serial_campaign("ga", history=False)
+    ga = ga_manifest.to_dict()["experiments"][0]
+    ga["executions"].append({
+        "backend": "multicore", "implementation": "generational-threaded-v1",
+        "resources": {"profile": "test", "threads_per_worker": min(2, available_threads())},
+    })
+    document["experiments"].append(ga)
+    mixed = Manifest(document)
+    summary = run_manifest(mixed, instance_paths=bindings, output_path=output)
+    assert summary["schema_version"] == 4
+    assert summary["counts"] == {"completed": 4, "failed": 0}
+    _, sa_batch, ga_serial, ga_threaded, _ = map(json.loads, output.read_text().splitlines())
+    assert "batch_wall_time_s" in sa_batch["timings"]
+    assert "batch_wall_time_s" not in ga_threaded["timings"]
+    assert ga_threaded["result"] == ga_serial["result"]
+    assert [entry["result"] for entry in ga_threaded["logical_results"]] == [
+        entry["result"] for entry in ga_serial["logical_results"]]
+    data = read_shards([output], expected_manifest=mixed)
+    assert data.trials["usable"].all() and not data.diagnostics
+
+
 def test_batch_failure_never_publishes_partial_chains(serial_campaign, monkeypatch):
     manifest, bindings, output = campaign(serial_campaign)
     def fail(*args, **kwargs):

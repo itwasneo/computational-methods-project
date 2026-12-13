@@ -20,7 +20,7 @@ The artifact loader uses coordinate row order as city IDs; it accepts neither ex
 
 ### Distance conventions and representations
 
-**Execution scope:** the registered NN and GA implementations support both `euclidean_2d` and `tsplib_euc_2d`, for dense and on-demand distances. Rounded edges govern candidate selection, fitness, histories and validation, not just reporting. Never reinterpret a rounded request or compare unrounded costs with integer-rounded benchmark optima.
+**Execution scope:** the registered NN, GA and SA implementations support both `euclidean_2d` and `tsplib_euc_2d`, for dense and on-demand distances. Rounded edges govern candidate selection, fitness, move deltas, histories and validation, not just reporting. Never reinterpret a rounded request or compare unrounded costs with integer-rounded benchmark optima.
 
 For cities `i` and `j`, let `r = hypot(x[i] - x[j], y[i] - y[j])`, evaluated in `float64`.
 

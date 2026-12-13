@@ -22,7 +22,8 @@ uv run --locked --extra interface python tools/local_app.py
 ```
 
 This owner command explicitly enables local jobs, with one active worker process.
-The browser and API configure serial GA, serial NN and SA, and fixed-work multicore NN and SA. The launcher creates a read workspace at
+The browser and API support serial and fixed-work multicore execution for NN, GA and SA.
+The launcher creates a read workspace at
 `data/generated/app-inputs` and a separate private execution root at
 `results/app-output`. Override them with `--workspace PATH --execution-root PATH`;
 roots must be disjoint. Put saved instances/references or CLI result shards in the read
@@ -47,13 +48,16 @@ not bundled frontend delivery from an installed wheel. Numerical-only installati
    repetitions and a decimal uint64 solver seed. You can reuse the same input snapshot across algorithms.
    - **Nearest neighbour:** enter ordered start cities. Serial is the default; fixed-work multicore
      NN also accepts a thread count, but not a time limit or history. See [resource limits](exact-and-multicore.md).
-   - **Genetic algorithm:** select serial GA. Enter unique comma-separated population IDs (in logical order),
+   - **Genetic algorithm:** choose serial GA or Multicore (fixed work).
+     For multicore GA, enable the generation limit and set the solver thread count.
+     Threads construct and score children within each population. Choose serial GA for time limits or progress history.
+     Enter unique comma-separated population IDs (in logical order),
      population/tournament sizes, elite count, and crossover/mutation probabilities. Each ID is an independent
      population with its own derived seed, not a thread or repetition. Set a generation limit, a time limit,
      or both. Zero generations evaluates the initial population; for a time-only run, uncheck the generation
      limit. For a small first run, try two IDs (`a,b`), population size 5, three generations and one repetition.
-      With both distance modes selected this produces two trials, each running both populations.
-    - **Simulated annealing:** select SA on an unrounded or rounded Euclidean instance. Enter ordered
+     With both distance modes selected this produces two trials, each running both populations.
+   - **Simulated annealing:** select SA on an unrounded or rounded Euclidean instance. Enter ordered
      chain IDs, temperatures, cooling factor and cost-check interval. Set proposals per chain,
      a time limit, or both. Zero proposals evaluates the shuffled initial tour. Time checks occur
      at the specified proposal interval and can overshoot. Multicore SA runs fixed-work chains
@@ -61,7 +65,7 @@ not bundled frontend delivery from an installed wheel. Numerical-only installati
      overlapping per-chain durations.
    - Serial runs can record history. Editing the algorithm, budget or resources invalidates review.
      A fresh rerun of a supported API- or UI-created job restores its configuration for review, not automatic
-     execution. NN starts and GA generations are different work units, not a basis for speedup claims.
+     execution. NN starts, GA generations and SA proposals are different work units, not a basis for speedup claims.
 3. **Review:** **Review experiment** validates the shared plan without running it.
    Inspect resolved configuration, identities/seeds, estimates and job ceiling, then
    **Run reviewed experiment**. Configuration edits or choosing a new instance invalidate

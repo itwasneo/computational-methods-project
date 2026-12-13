@@ -51,6 +51,13 @@ Tests mirror packages under `tests/`; for example, select NN checks with
 kernels/caches, installed wheels, CLI reports, actual local workers and crash recovery.
 Frontend tests cover contracts, client/state, a real loopback Vite proxy and rendering
 primitives. No cluster account, GPU or browser measurement campaign is required.
+
+On GPU hosts, the experimental SA tests run automatically if Numba detects a device,
+even if the system toolkit and driver are incompatible. To reproduce CPU-only CI, run
+`CUDA_VISIBLE_DEVICES="" uv run --locked --extra interface pytest -W error`. Run the
+[hardware tests](sa-cuda-experimental.md#local-test-environment-and-pilot) separately
+in the documented CUDA environment; skipped tests do not validate GPU execution.
+
 For the full browser acceptance suite, use the same Linux worker prerequisites and free ports 5173/8000:
 
 ```bash
@@ -92,7 +99,7 @@ conformance, fault-injection and installed-process coverage even when workflows 
 | `reproducibility` | Identities, logical RNG streams, build/native observations |
 | `solvers` | Configuration, registry, results, stopping/history, validation and conformance |
 | `solvers/nn` | Adapter and explicitly named native implementations |
-| `solvers/ga` | Serial GA adapter, native generation steps and permutation operators |
+| `solvers/ga` | Serial and threaded GA adapters, native generation steps and permutation operators |
 | `solvers/sa` | Serial and fixed-work multicore reversal SA |
 | `experiments` | Manifest planning and sequential trial orchestration over registered execution backends |
 | `analysis` | Record validation, lazy sources, tables/comparisons and reports |
@@ -117,9 +124,9 @@ the installed registry so historical records remain readable.
 
 `SolverRegistry` contains immutable `SolverSpec` entries and explicit defaults.
 `default_registry()` registers serial NN (`visited-scan-v1` and `remaining-array-v1`),
-serial GA (`serial-generational-v1`), serial SA (`serial-reversal-v1`), and fixed-work
-multicore NN (`visited-scan-threaded-v1`) and SA (`reversal-threaded-v1`). SA supports
-unrounded Euclidean distances only.
+serial GA (`serial-generational-v1`) and serial SA (`serial-reversal-v1`). Fixed-work
+multicore implementations are `visited-scan-threaded-v1`, `generational-threaded-v1`
+and `reversal-threaded-v1`, respectively. All registered solvers support both distance conventions.
 It performs no filesystem/plugin discovery. Add concrete registrations there, never placeholders
 or imports that silently fall back. Test-only scripted GA/SA adapters are non-native
 orchestration fixtures, not algorithms or advertised capabilities.
@@ -145,12 +152,15 @@ nopython signatures with serial strict-math options, not a baseline alias around
 callable. Unsupported objectives/backends/time/history requests must fail explicitly.
 
 Multicore factories additionally accept `threads=` and expose that configured limit
-as `.threads`; the runner validates it against requested resources. Current multicore
-NN uses bounded GIL-free native calls, not `prange`; see the [resource and reference
+as `.threads`; the runner validates it against requested resources. Multicore
+NN and GA use bounded GIL-free native calls. See the [resource and reference
 contracts](exact-and-multicore.md). Unsupported timed/history combinations are tested
 for explicit rejection, not advertised as implemented.
-Multicore SA uses `solve_batch` with preassigned logical seeds. The runner records a v4
-envelope with batch wall time and individual chain timings, never their sum as elapsed time.
+
+Multicore GA uses `solve` once per population, with threads working within that population.
+Only multicore SA uses `solve_batch` across logical invocations with preassigned seeds.
+The runner and analysis share `uses_concurrent_batch` to distinguish these cases. Campaigns
+with a concurrent batch use v4 records; overlapping chain times are not summed as elapsed time.
 
 For a bounded local fixed-work pilot, use
 `uv run --locked --group analysis python tools/sa_runner_scaling_pilot.py --output results/sa-pilot`.

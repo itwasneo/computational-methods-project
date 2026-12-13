@@ -154,6 +154,11 @@ def _reject_constant(value: str) -> None:
     raise ValueError(f"non-finite JSON constant: {value}")
 
 
+def uses_concurrent_batch(search: dict, execution: dict) -> bool:
+    """Multicore SA runs chains together; multicore GA threads work within each population."""
+    return search["algorithm"] == "sa" and execution["backend"] == "multicore"
+
+
 @dataclass(frozen=True)
 class LogicalSearch:
     """One start, chain or independent population in fixed logical order."""
@@ -185,7 +190,7 @@ class TrialPlan:
         return json.loads(self._execution_json)
 
     def invocations(self) -> tuple[dict, ...]:
-        """Serial adapter calls: one NN batch, or the ordered independent searches."""
+        """Logical invocations: one NN batch, or the ordered independent searches."""
         if self.search["algorithm"] == "nn":
             return ({"kind": "batch", "logical_id": None, "seed": self.trial_seed},)
         return tuple({"kind": item.kind, "logical_id": item.logical_id, "seed": item.stream.seed}

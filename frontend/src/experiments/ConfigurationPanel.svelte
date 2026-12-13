@@ -311,8 +311,12 @@
           />
         </label>
         {#if backend === 'multicore'}<p>
-            One job, bounded native threads. Timed runs and progress histories are not supported. SA
-            chains run concurrently; batch wall time is not the sum of chain durations.
+            One job, bounded native threads. Timed runs and progress histories are not supported.
+            {#if algorithm === 'ga'}
+              Threads construct and score children within each population. Populations run in order.
+            {:else if algorithm === 'sa'}
+              SA chains run concurrently; batch wall time is not the sum of chain durations.
+            {/if}
           </p>{/if}
         <div>
           Implementations{#each available as id (id)}<label>

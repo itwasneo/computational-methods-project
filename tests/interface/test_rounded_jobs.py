@@ -15,6 +15,9 @@ from tsp_hpc.problem.tsplib import load_tsplib, tsplib_reference
             'backend': 'multicore', 'threads_per_worker': 1, 'record_history': False}),
     ('ga', {'budget': {'max_generations': 3}, 'parameters': {'population_size': 5},
             'logical_search_ids': ['beta', 'alpha'], 'implementations': ['serial-generational-v1']}),
+    ('ga', {'budget': {'max_generations': 3}, 'parameters': {'population_size': 5},
+            'logical_search_ids': ['beta', 'alpha'], 'implementations': ['generational-threaded-v1'],
+            'backend': 'multicore', 'threads_per_worker': 1, 'record_history': False}),
     ('sa', {'budget': {'max_proposals': 100}, 'logical_search_ids': ['beta', 'alpha'],
             'implementations': ['serial-reversal-v1']}),
     ('sa', {'budget': {'max_proposals': 100}, 'logical_search_ids': ['beta', 'alpha'],
@@ -40,6 +43,7 @@ def test_review_run_and_analyze_rounded_instance(job_client, execution_session, 
         assert trial['native_execution']['verified'] and trial['adapter']['distance_kind'] == 'tsplib_euc_2d'
         assert trial['result'] == trials[0]['result'] and trial['result']['best_cost'] == 3
         if algorithm == 'ga':
+            assert trial['schema_version'] == 3
             assert [r['logical_id'] for r in trial['logical_results']] == ['beta', 'alpha']
             assert trial['result']['work']['full_tour_evaluations'] == 34
         if algorithm == 'sa':

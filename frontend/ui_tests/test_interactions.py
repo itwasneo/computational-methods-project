@@ -207,13 +207,26 @@ def test_configuration_draft_restores_without_reusing_review_authority(ui):
     assert 'fixture-token' not in stored and 'preflight_id' not in stored
 
 
-def test_multicore_resources_round_trip_without_restoring_authority(ui):
+@pytest.mark.parametrize('algorithm,variant,serial,threaded', [
+    ('nn', 'nn-fixed-starts-v1', 'visited-scan-v1', 'visited-scan-threaded-v1'),
+    ('ga', 'ga-tournament-ox-swap-elitist-v1', 'serial-generational-v1', 'generational-threaded-v1'),
+    ('sa', 'sa-reversal-geometric-v1', 'serial-reversal-v1', 'reversal-threaded-v1'),
+])
+def test_multicore_resources_round_trip_without_restoring_authority(ui, algorithm, variant, serial, threaded):
     page, api = ui
     api.capabilities['limits']['max_solver_threads'] = 2
-    api.capabilities['implementations'].append({**api.capabilities['implementations'][0],
-        'implementation': 'visited-scan-threaded-v1', 'backend': 'multicore',
+    implementations = api.capabilities['implementations']
+    base = implementations[0]
+    if algorithm != 'nn':
+        base = {**base, 'algorithm': algorithm, 'variant': variant, 'logical_mode': 'independent',
+                'implementation': serial}
+        implementations.append(base)
+    implementations.append({**base, 'implementation': threaded, 'backend': 'multicore',
         'default': False, 'supports_time': False, 'supports_history': False})
     api.connect(); api.prepare_review()
+    choice = page.get_by_role('combobox', name='Algorithm', exact=True)
+    if algorithm != 'nn':
+        choice.select_option(algorithm)
     backend = page.get_by_role('combobox', name='Execution backend', exact=True)
     backend.select_option('multicore')
     expect(page.get_by_role('button', name='Run reviewed experiment', exact=True)).to_have_count(0)
@@ -223,10 +236,12 @@ def test_multicore_resources_round_trip_without_restoring_authority(ui):
     expect(page.get_by_role('button', name='Run reviewed experiment', exact=True)).to_be_enabled()
     config = next(body['configuration'] for path, body in reversed(api.calls) if path == '/runs/preflight')
     assert config['backend'] == 'multicore' and config['threads_per_worker'] == 2
-    assert config['implementations'] == ['visited-scan-threaded-v1']
+    assert config['algorithm'] == algorithm and config['implementations'] == [threaded]
     assert config['record_history'] is False and 'time_limit_s' not in config['budget']
     page.reload(); api.connect()
+    expect(choice).to_have_value(algorithm)
     expect(backend).to_have_value('multicore')
+    expect(page.get_by_label(threaded, exact=True)).to_be_checked()
     expect(page.get_by_label('Solver threads', exact=True)).to_have_value('2')
     expect(page.get_by_role('button', name='Run reviewed experiment', exact=True)).to_have_count(0)
     page.get_by_role('button', name='Restore saved input snapshot', exact=True).click()

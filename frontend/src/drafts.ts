@@ -57,7 +57,7 @@ export function isConfigurationDraft(value: unknown): value is ConfigurationDraf
       draft.algorithm === 'sa') &&
     (draft.ga === undefined || validGaFields(draft.ga)) &&
     (draft.sa === undefined || validSaFields(draft.sa)) &&
-    (draft.algorithm !== 'ga' || (draft.ga !== undefined && draft.backend === 'serial')) &&
+    (draft.algorithm !== 'ga' || draft.ga !== undefined) &&
     (draft.algorithm !== 'sa' || draft.sa !== undefined) &&
     (draft.backend === undefined || draft.backend === 'serial' || draft.backend === 'multicore') &&
     (draft.threads === undefined ||

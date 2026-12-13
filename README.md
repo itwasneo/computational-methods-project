@@ -1,8 +1,8 @@
 # Computational Methods Project: TSP Heuristics and HPC
 
-Available solvers for the Traveling Salesman Problem: two serial nearest-neighbour (NN)
-implementations, fixed-work multicore NN, a serial genetic algorithm (GA), and
-serial and fixed-work multicore reversal simulated annealing (SA).
+Solve the Traveling Salesman Problem with nearest neighbour (NN), a genetic algorithm (GA),
+or reversal-based simulated annealing (SA). All three support serial and fixed-work
+multicore execution. NN offers two serial implementations.
 
 **Research question:** How do implementation choices, memory behavior and parallel
 execution affect solution quality under limited computational budgets?

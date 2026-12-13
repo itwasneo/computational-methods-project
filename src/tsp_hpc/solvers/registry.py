@@ -144,6 +144,7 @@ def validate_adapter_metadata(solver, prepared, spec):
 @lru_cache(maxsize=1)
 def default_registry() -> SolverRegistry:
     from tsp_hpc.solvers.ga.solver import solver_spec as ga_solver_spec
+    from tsp_hpc.solvers.ga.threaded import IMPLEMENTATION as THREADED_GA, ThreadedGeneticAlgorithmSolver
     from tsp_hpc.solvers.nn.solver import DEFAULT_IMPLEMENTATION, solver_specs
     from tsp_hpc.solvers.nn.threaded import IMPLEMENTATION, ThreadedNearestNeighbourSolver
     from tsp_hpc.solvers.sa.solver import solver_spec as sa_solver_spec
@@ -152,8 +153,10 @@ def default_registry() -> SolverRegistry:
     sa = sa_solver_spec()
     threaded_nn = SolverSpec("nn", IMPLEMENTATION, ThreadedNearestNeighbourSolver, "batch", backend="multicore",
                              distance_kinds=("euclidean_2d", "tsplib_euc_2d"))
+    threaded_ga = SolverSpec("ga", THREADED_GA, ThreadedGeneticAlgorithmSolver, "independent",
+                             backend="multicore", distance_kinds=ga.distance_kinds)
     threaded_sa = SolverSpec("sa", SA_THREADED, ThreadedSimulatedAnnealingSolver, "independent",
-                             backend="multicore", distance_kinds=("euclidean_2d", "tsplib_euc_2d"))
-    return SolverRegistry((*solver_specs(), ga, threaded_nn, sa, threaded_sa),
+                             backend="multicore", distance_kinds=sa.distance_kinds)
+    return SolverRegistry((*solver_specs(), ga, threaded_nn, threaded_ga, sa, threaded_sa),
                           defaults={"nn": DEFAULT_IMPLEMENTATION, "ga": ga.implementation,
                                     "sa": sa.implementation})

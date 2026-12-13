@@ -32,7 +32,7 @@ its descriptor, not the authenticity of an externally supplied source hash.
 
 `EUC_2D` rounds **each edge** to its nearest integer (half up), then sums, including the closing
 edge. In the supplied three-city fixture, the unrounded tour is 2; the TSPLIB tour is 3. The
-independent objective, tiny exact reference and registered NN/GA implementations support this
+independent objective, tiny exact reference and registered NN, GA and SA implementations support this
 convention. Both dense and on-demand search use rounded edges, with exact integer tour totals
 through 2^53. Do not relabel the artifact or compare
 an unrounded solver result with a published rounded optimum.
@@ -57,11 +57,11 @@ rounded reference is inconsistent. Unrounded comparisons retain their separate f
 ## Run the solvers and check an optimal tour
 
 To use the local Linux browser, import the `.tsp` into a **new JSON file in the read workspace**,
-refresh files, load that instance and configure NN or serial GA as usual. No objective toggle
+refresh files, load that instance and configure NN, GA or SA as usual. No objective toggle
 is needed: the verified snapshot supplies it. Use a matching reference document for gaps.
-Fixed-work multicore NN still rejects time limits and history.
+All fixed-work multicore implementations reject time limits and history.
 
-To check a known route and exercise all implementations offline, run:
+To check a known route and exercise serial and multicore NN and serial GA offline, run:
 
 ```bash
 uv run --locked python tools/tsplib_smoke.py \

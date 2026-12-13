@@ -27,7 +27,7 @@ from tsp_hpc.reproducibility.native import compiler_observation, adapter_native_
 from tsp_hpc.problem.distances import DEFAULT_MAX_MATRIX_BYTES, prepare_distances
 from tsp_hpc.reproducibility.identity import canonical_json, stable_id
 from tsp_hpc.problem.instances import load_instance
-from tsp_hpc.experiments.manifests import Manifest
+from tsp_hpc.experiments.manifests import Manifest, uses_concurrent_batch
 from tsp_hpc.solvers.registry import SolverRegistry, default_registry, validate_adapter_metadata
 from tsp_hpc.solvers.validation import aggregate_results, encode_result, validate_result, validate_nested_duration
 from tsp_hpc.problem.objective import validate_solution
@@ -186,7 +186,7 @@ def _trial(plan, execution, spec, capability_error, bindings, provenance, campai
         validate_nested_duration(record["timings"]["solver_warmup_time_s"], perf_counter() - phase_start)
 
         accepted = []
-        concurrent = spec.backend == "multicore" and spec.logical_mode == "independent"
+        concurrent = uses_concurrent_batch(search, execution)
         invocations = plan.invocations()
         if concurrent:
             phase = "solve"
@@ -328,7 +328,7 @@ def run_manifest(manifest: Manifest, *, instance_paths: Mapping[str, str | Path]
             seen.add(identity)
         resolved.append((plan, execution, error, spec))
     provenance = runtime_provenance()
-    schema_version = 4 if any(plan.search["algorithm"] == "sa" and plan.execution["backend"] == "multicore"
+    schema_version = 4 if any(uses_concurrent_batch(plan.search, plan.execution)
                               for plan, _, _, _ in resolved) else 3
     campaign_id = uuid4().hex if campaign_id is None else campaign_id
     counts = {"completed": 0, "failed": 0}

@@ -72,7 +72,7 @@ workflow. Their search-specific settings differ:
 | Work limit | the start list | `max_generations` per population | `max_proposals` per chain |
 | Parameters | none | population, tournament and elite sizes; crossover and mutation probabilities | initial and minimum temperature, cooling factor, cost-check interval |
 | Serial time limit and history | supported | supported | supported |
-| Fixed-work multicore | supported | not registered | supported |
+| Fixed-work multicore | `visited-scan-threaded-v1` | `generational-threaded-v1` | `reversal-threaded-v1` |
 
 `solver_seed` and repetitions belong to the shared experiment. The GA and SA
 logical IDs derive reproducible per-search seeds; NN enumerates starts. An
@@ -147,14 +147,15 @@ or blocked comparisons, **2** invalid records/options or I/O errors. `--max-plot
 skips summary plots if too many groups have usable trials. It skips history plots separately
 if too many usable attempts have recorded points. Tables remain complete.
 
-Trials run one at a time; fixed-work NN can use threads within a trial. The CLI help and report
-notes say “serial” in both cases. Check `backend` and `threads_per_worker` in `trials.csv`.
+Trials run one at a time. Within a fixed-work trial, NN can parallelize starts, GA can
+parallelize work within a population, and SA can parallelize chains. Check `backend` and
+`threads_per_worker` in `trials.csv`.
 Review paths and provenance before sharing reports.
 
 ### Validation and comparison rules
 
 The reader accepts runner envelopes v1/v2 (fixed-work NN), v3 (logical outcomes,
-including multicore NN) and v4 (including concurrent SA batches).
+including multicore NN and GA) and v4 (including concurrent SA batches).
 Shared manifest reconstruction checks IDs/seeds/streams; validation covers tour structure,
 actual work, stopping/history, metadata, reduction, timings, summary counts and receipts.
 Historical implementations need not be installed. Record validation does **not**
@@ -239,8 +240,9 @@ only and obey the attempt-count plot ceiling. Targets are goals, not optimality 
 
 ## JSONL records and timing boundaries
 
-A new shard uses envelope `schema_version: 3` and one fresh `campaign_id`. Envelope,
-manifest, solver-variant and HTTP versions are independent; a campaign cannot mix envelopes.
+Each new shard has a fresh `campaign_id`. Campaigns requesting multicore SA use
+`schema_version: 4` for every record, including NN and GA trials. Other campaigns use
+`schema_version: 3`. Envelope, manifest, solver-variant and HTTP versions are independent.
 
 | Record/field | Meaning |
 | --- | --- |
@@ -259,7 +261,8 @@ interrupts and persistence errors abort the campaign.
 Timings are successful phase observations; absent failure fields mean unknown, not zero.
 Distance-preparation wall time includes helper warm-up and preprocessing; solve wall time
 includes wrapper overhead, search and solver validation. Runner validation is additional.
-These nested fields **overlap**. In v3, logical timings sum accepted entries.
+These nested fields **overlap**. For sequential invocations, including multicore GA,
+logical timings sum accepted entries.
 For a v4 concurrent SA batch, `batch_wall_time_s` is observed separately and
 the aggregate search/solver-validation clocks are absent; individual chain clocks
 overlap. A failed batch retains no partial chain results.
@@ -279,7 +282,7 @@ the package, not the caller's working directory.
 
 ### Native execution and compiler observations
 
-V3's paired `runtime.compiler` and `native_execution` observations distinguish declared
+In v3 and v4, paired `runtime.compiler` and `native_execution` observations distinguish declared
 native requirements from verification. Resolved settings include JIT, bounds checks,
 optimization (`max` versus `3`), vectorization/AVX/debug, CPU targeting and LLVM host
 observations. They affect comparison context, not scientific IDs or RNG streams.
@@ -492,6 +495,9 @@ assert result.work.full_tour_evaluations == 17  # 5 initial tours + 3 × 4 offsp
 For a [CLI run](#run-a-manifest), copy the [square NN manifest](../examples/manifests/nn-fixed-work.json).
 Set `algorithm` to `ga`, use the `budget` and `parameters` above, and keep one serial
 execution with `implementation` set to `serial-generational-v1`.
+For fixed-work multicore GA, use `backend: multicore`, `implementation: generational-threaded-v1`
+and set `resources.threads_per_worker`. Populations still run in order; threads construct
+and score children within each generation.
 
 ## Distance preparation and compiled callers
 

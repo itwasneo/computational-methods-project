@@ -12,7 +12,7 @@ import re
 
 import numpy as np
 
-from tsp_hpc.experiments.manifests import Manifest
+from tsp_hpc.experiments.manifests import Manifest, uses_concurrent_batch
 from tsp_hpc.problem.data import validate_tour
 from tsp_hpc.reproducibility.identity import canonical_json, stable_id
 from tsp_hpc.reproducibility.build import validate_observation, validate_source
@@ -199,9 +199,8 @@ def _resource_observation(record, search, effective):
     if resources["workers"] != 1 or record["runtime"]["solver_threads"] != resources["threads_per_worker"]:
         raise ValueError("effective execution and observed thread limit disagree")
     if effective["backend"] == "multicore":
-        if (search["algorithm"] not in ("nn", "sa") or
-                (search["algorithm"] == "sa" and record["schema_version"] < 4) or
-                search["record_history"] or "time_limit_s" in search["budget"]):
+        if (search["record_history"] or "time_limit_s" in search["budget"] or
+                (record["schema_version"] < 4 and uses_concurrent_batch(search, effective))):
             raise ValueError("unsupported multicore stopping/history semantics")
         native = record.get("native_execution")
         if not native or not native["verified"] or not any(d["options"]["nogil"] for d in native["dispatchers"]):
@@ -249,7 +248,7 @@ def _completed(record, search, effective):
         if adapter[key] != value:
             raise ValueError("adapter metadata mismatch")
     times = record["timings"]
-    concurrent = effective["backend"] == "multicore" and search["algorithm"] == "sa"
+    concurrent = uses_concurrent_batch(search, effective)
     required = PHASES - {"failed_phase_time_s", "batch_wall_time_s"}
     if concurrent:
         required = (required - {"search_time_s", "solver_validation_time_s"}) | {"batch_wall_time_s"}
@@ -326,8 +325,7 @@ def _logical_results(record, plan):
     if completed and len(entries) != len(invocations):
         raise ValueError("completed trial is missing logical results")
     results = []
-    concurrent = (record["schema_version"] >= 4 and plan.search["algorithm"] == "sa"
-                  and plan.execution["backend"] == "multicore")
+    concurrent = record["schema_version"] >= 4 and uses_concurrent_batch(plan.search, plan.execution)
     keys = {"solve_wall_time_s", "search_time_s", "solver_validation_time_s"}
     if not concurrent:
         keys.add("runner_validation_time_s")
