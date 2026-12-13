@@ -1,0 +1,9 @@
+{
+  "source_revision": "18cc0cd4ac11c7573920a75c432fe505d10cbc8c",
+  "wheel_sha256": "70e84b604379f7d49e5f0124957848e4ab4c0add3f5d12357772b79e0297f925",
+  "cuda_rng": "pcg64-seeded-xoroshiro128plus-v1",
+  "cpu_rng": "PCG64",
+  "source_tree_git_object": "4d51eee44efc3a01c2aaa814ba959ab5b4d2e014",
+  "source_revision_note": "Benchmark wheel was built from this local pre-amend commit. The final publication commit has the identical src tree; the local pre-amend commit need not be reachable remotely.",
+  "environment": "Cluster isolated CUDA-compatible environment; per-job pip check passed"
+}

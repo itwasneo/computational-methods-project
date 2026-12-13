@@ -118,7 +118,7 @@ and zero counters without creating a pool.
 
 ## Local application and API
 
-In configuration, select **Execution backend → Multicore NN (fixed work)**, choose
+In configuration, select **Execution backend → Multicore (fixed work)** for NN, choose
 **Solver threads**, distance modes and an explicit start list, then review. Changing
 resources invalidates review. Timed/history controls are disabled for this backend.
 Fresh-rerun review and non-secret tab drafts retain resource choices; neither can

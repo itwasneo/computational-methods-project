@@ -44,16 +44,18 @@ def test_capabilities_and_preflight_do_not_prepare_warm_generate_or_solve(execut
     from tsp_hpc.problem import distances, instances
     from tsp_hpc.solvers.ga.solver import GeneticAlgorithmSolver
     from tsp_hpc.solvers.nn import solver
+    from tsp_hpc.solvers.sa.solver import SimulatedAnnealingSolver
     def forbidden(*args, **kwargs):
         raise AssertionError("preflight must not execute numerical work")
     monkeypatch.setattr(distances, "prepare_distances", forbidden)
     monkeypatch.setattr(instances, "uniform_instance", forbidden)
     monkeypatch.setattr(solver.NearestNeighbourSolver, "__init__", forbidden)
     monkeypatch.setattr(GeneticAlgorithmSolver, "__init__", forbidden)
+    monkeypatch.setattr(SimulatedAnnealingSolver, "__init__", forbidden)
     before = sorted(str(p) for p in output.rglob("*"))
     body = request(execution_session, identifier)
     capabilities = client.post("/api/runs/capabilities", json=context).json()
-    assert {item["algorithm"] for item in capabilities["implementations"]} == {"nn", "ga"}
+    assert {item["algorithm"] for item in capabilities["implementations"]} == {"nn", "ga", "sa"}
     assert all(item["available"] for item in capabilities["implementations"])
     result = client.post("/api/runs/preflight", json=body)
     assert result.status_code == 200, result.text
@@ -74,7 +76,7 @@ def test_capabilities_and_preflight_do_not_prepare_warm_generate_or_solve(execut
 
 @pytest.mark.parametrize("config,code", [
     (configuration("ga", implementations=["unknown"]), "unsupported_execution"),
-    (configuration("sa"), "unsupported_execution"),
+    (configuration("sa", implementations=["unknown"]), "unsupported_execution"),
     (configuration(implementations=["unknown"]), "unsupported_execution"),
     (configuration(implementations=[None, "visited-scan-v1"]), "invalid_plan"),
     (configuration(budget={"start_cities": [4]}), "invalid_plan"),
@@ -132,11 +134,11 @@ def test_disabled_jit_is_a_reported_preflight_rejection(execution_session, monke
     assert client.post("/api/runs/preflight", json=body).json()["code"] == "unsupported_execution"
 
 
-def test_independent_logical_plans_use_logical_not_trial_seeds(execution_session, scripted_registry):
+def test_independent_logical_plans_use_logical_not_trial_seeds(execution_session):
     identifier = snapshot(execution_session)
     _, app, context, _, _ = execution_session
     for algorithm in ("ga", "sa"):
-        registry = default_registry() if algorithm == "ga" else scripted_registry(algorithm)[0]
+        registry = default_registry()
         planner = PreflightStore(app.state.execution, app.state.snapshots, registry=registry)
         caps = planner.capabilities()
         config = ScientificConfigurationRequest.model_validate(configuration(algorithm, history_policy={"max_points": 1024}))

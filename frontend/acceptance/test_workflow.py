@@ -175,6 +175,107 @@ def test_ga_populations_execute_inspect_and_restore_exact_work(tmp_path):
         browser.close()
 
 
+def test_sa_chains_execute_inspect_and_restore_exact_work(tmp_path):
+    import numpy as np
+    from tsp_hpc.problem.instances import load_instance
+    from tsp_hpc.problem.objective import validate_solution
+
+    with servers(tmp_path) as (secret, _, output), sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto("http://127.0.0.1:5173")
+        page.get_by_label("Pairing secret", exact=True).fill(secret)
+        page.get_by_role("button", name="Connect", exact=True).click()
+        page.get_by_label("Cities", exact=True).fill("12")
+        page.get_by_role("button", name="Generate instance", exact=True).click()
+        expect(page.get_by_text("Instance ready: 12 cities", exact=False)).to_be_visible()
+        algorithm = page.get_by_role("combobox", name="Algorithm", exact=True)
+        algorithm.select_option("sa")
+        expect(page.get_by_label("serial-reversal-v1")).to_be_checked()
+        page.get_by_label("Ordered chain IDs").fill("zeta,alpha")
+        page.get_by_label("Maximum proposals").fill("96")
+        page.get_by_label("Cooling factor").fill("0.97")
+        page.get_by_label("Cost check interval (proposals)").fill("7")
+        page.get_by_label("Repetitions", exact=True).fill("1")
+        page.get_by_label("Solver seed (uint64)").fill(str(2**64 - 1))
+        page.get_by_label("Record best-so-far history").check()
+        page.get_by_label("Sampling interval (seconds)").fill("0")
+        reviews = []
+        page.on("request", lambda req: reviews.append(req.post_data_json["configuration"])
+                if req.url.endswith("/runs/preflight") else None)
+        page.get_by_role("button", name="Review experiment", exact=True).click()
+        page.get_by_role("button", name="Run reviewed experiment", exact=True).click()
+        expect(page.get_by_role("heading", name="Selected job: completed")).to_be_visible(timeout=90000)
+        expect(page.get_by_text("trials: 2 rows", exact=False)).to_be_visible()
+        source = next((output / ".tsp-local/jobs").glob("*/results.jsonl"))
+        trials = [r for r in map(json.loads, source.read_text().splitlines()) if r["record_type"] == "trial"]
+        instance = load_instance(next((output / ".tsp-local/snapshots").glob("*/instance.json"))).instance
+        assert len(trials) == 2
+        for trial in trials:
+            assert trial["outcome"] == "completed" and trial["native_execution"]["verified"]
+            logical = trial["logical_results"]
+            assert [entry["logical_id"] for entry in logical] == ["zeta", "alpha"]
+            assert logical[0]["seed"] != logical[1]["seed"]
+            for entry in logical:
+                result = entry["result"]
+                assert result["work"]["sa_proposals_evaluated"] == 96
+                assert len(result["history"]) >= 2
+                validate_solution(instance, np.array(result["best_tour"], dtype=np.int64), result["best_cost"])
+        page.get_by_role("button", name="Inspect attempt", exact=False).first.click()
+        expect(page.get_by_role("heading", name="Verified final result")).to_be_visible()
+        page.get_by_role("combobox", name="Analysis table", exact=True).select_option("progress")
+        page.get_by_role("button", name="Show analysis", exact=True).click()
+        expect(page.get_by_role("img", name="Recorded cost observations on this page, without interpolation")).to_be_visible()
+        page.get_by_role("button", name="Review fresh rerun").click()
+        run = page.get_by_role("button", name="Run reviewed experiment", exact=True)
+        expect(run).to_be_enabled()
+        expect(algorithm).to_have_value("sa")
+        expect(page.get_by_label("Ordered chain IDs")).to_have_value("zeta,alpha")
+        expect(page.get_by_label("Maximum proposals")).to_have_value("96")
+        assert len(reviews) == 2 and reviews[0] == reviews[1]
+        browser.close()
+
+
+def test_multicore_sa_batch_executes_inspects_and_restores(tmp_path):
+    with servers(tmp_path) as (secret, _, output), sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto("http://127.0.0.1:5173")
+        page.get_by_label("Pairing secret", exact=True).fill(secret)
+        page.get_by_role("button", name="Connect", exact=True).click()
+        page.get_by_label("Cities", exact=True).fill("12")
+        page.get_by_role("button", name="Generate instance", exact=True).click()
+        expect(page.get_by_text("Instance ready: 12 cities", exact=False)).to_be_visible()
+        page.get_by_role("combobox", name="Algorithm", exact=True).select_option("sa")
+        page.get_by_role("combobox", name="Execution backend", exact=True).select_option("multicore")
+        expect(page.get_by_label("reversal-threaded-v1")).to_be_checked()
+        expect(page.get_by_label("Record best-so-far history")).to_be_disabled()
+        expect(page.get_by_label("Add a per-invocation time limit")).to_be_disabled()
+        page.get_by_label("Ordered chain IDs").fill("zeta,alpha")
+        page.get_by_label("Maximum proposals").fill("96")
+        page.get_by_label("Repetitions", exact=True).fill("1")
+        page.get_by_role("button", name="Review experiment", exact=True).click()
+        page.get_by_role("button", name="Run reviewed experiment", exact=True).click()
+        expect(page.get_by_role("heading", name="Selected job: completed")).to_be_visible(timeout=90000)
+        expect(page.get_by_text("trials: 2 rows", exact=False)).to_be_visible()
+        source = next((output / ".tsp-local/jobs").glob("*/results.jsonl"))
+        trials = [r for r in map(json.loads, source.read_text().splitlines()) if r["record_type"] == "trial"]
+        assert len(trials) == 2
+        for trial in trials:
+            assert trial["schema_version"] == 4 and trial["outcome"] == "completed"
+            assert [item["logical_id"] for item in trial["logical_results"]] == ["zeta", "alpha"]
+            assert all(item["result"]["work"]["sa_proposals_evaluated"] == 96 for item in trial["logical_results"])
+            assert trial["timings"]["batch_wall_time_s"] > 0
+            assert "search_time_s" not in trial["timings"]
+        page.get_by_role("button", name="Inspect attempt", exact=False).first.click()
+        expect(page.get_by_role("heading", name="Verified final result")).to_be_visible()
+        page.get_by_role("button", name="Review fresh rerun").click()
+        expect(page.get_by_role("button", name="Run reviewed experiment", exact=True)).to_be_enabled()
+        expect(page.get_by_role("combobox", name="Execution backend", exact=True)).to_have_value("multicore")
+        expect(page.get_by_label("Ordered chain IDs")).to_have_value("zeta,alpha")
+        browser.close()
+
+
 def test_generate_compare_inspect_history_and_fresh_rerun(tmp_path):
     control = {}
     with servers(tmp_path, control=control) as (secret, workspace, output), sync_playwright() as playwright:

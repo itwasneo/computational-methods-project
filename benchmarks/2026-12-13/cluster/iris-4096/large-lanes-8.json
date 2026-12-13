@@ -1,0 +1,59 @@
+{
+  "kind": "experimental-cuda-sa-pilot",
+  "platform": "Linux-4.18.0-553.183.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "device": "Tesla V100-SXM2-32GB",
+  "compute_capability": [
+    7,
+    0
+  ],
+  "numpy": "2.4.4",
+  "numba": "0.68.1",
+  "arguments": {
+    "cities": 4096,
+    "chains": 512,
+    "proposals": 32768,
+    "chunk": 512,
+    "threads": 128,
+    "lanes": 8,
+    "repeats": 3
+  },
+  "rng": "pcg64-seeded-xoroshiro128plus-v1",
+  "coordinate_checksum": "e46342b5baf01646feabb91b9db178df27426e09f6122b2a7369c3f9b7d121d2",
+  "ordered_result_sha256": "36ffcf4a6af0dedf70c56922424291588f908b6f4ba1870463947bd5fb71f475",
+  "cost_summary": {
+    "min": 850.1577207042134,
+    "median": 872.0704718976472,
+    "max": 891.8277980896303
+  },
+  "independently_validated_chains_per_repeat": 512,
+  "device_bytes_estimate": 33646592,
+  "replay_identical": true,
+  "runs": [
+    {
+      "end_to_end_s": 18.835206820163876,
+      "preparation_s": 0.0169699271209538,
+      "transfer_in_s": 0.0023801038041710854,
+      "kernel_wall_s": 15.513370498083532,
+      "transfer_out_s": 0.004707076121121645,
+      "validation_s": 3.2961230971850455
+    },
+    {
+      "end_to_end_s": 18.619971950072795,
+      "preparation_s": 0.017449993640184402,
+      "transfer_in_s": 0.0019890638068318367,
+      "kernel_wall_s": 15.347250209189951,
+      "transfer_out_s": 0.004960006568580866,
+      "validation_s": 3.2457904960028827
+    },
+    {
+      "end_to_end_s": 18.80277455598116,
+      "preparation_s": 0.01662432076409459,
+      "transfer_in_s": 0.0020895092748105526,
+      "kernel_wall_s": 15.533100966829807,
+      "transfer_out_s": 0.004659690894186497,
+      "validation_s": 3.243686056230217
+    }
+  ],
+  "median_end_to_end_s": 18.80277455598116,
+  "median_kernel_wall_s": 15.513370498083532
+}

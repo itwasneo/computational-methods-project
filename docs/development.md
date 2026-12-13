@@ -51,6 +51,13 @@ Tests mirror packages under `tests/`; for example, select NN checks with
 kernels/caches, installed wheels, CLI reports, actual local workers and crash recovery.
 Frontend tests cover contracts, client/state, a real loopback Vite proxy and rendering
 primitives. No cluster account, GPU or browser measurement campaign is required.
+
+On GPU hosts, the experimental SA tests run automatically if Numba detects a device,
+even if the system toolkit and driver are incompatible. To reproduce CPU-only CI, run
+`CUDA_VISIBLE_DEVICES="" uv run --locked --extra interface pytest -W error`. Run the
+[hardware tests](sa-cuda-experimental.md#local-test-environment-and-pilot) separately
+in the documented CUDA environment; skipped tests do not validate GPU execution.
+
 For the full browser acceptance suite, use the same Linux worker prerequisites and free ports 5173/8000:
 
 ```bash
@@ -93,6 +100,7 @@ conformance, fault-injection and installed-process coverage even when workflows 
 | `solvers` | Configuration, registry, results, stopping/history, validation and conformance |
 | `solvers/nn` | Adapter and explicitly named native implementations |
 | `solvers/ga` | Serial and threaded GA adapters, native generation steps and permutation operators |
+| `solvers/sa` | Serial and fixed-work multicore reversal SA |
 | `experiments` | Manifest planning and sequential trial orchestration over registered execution backends |
 | `analysis` | Record validation, lazy sources, tables/comparisons and reports |
 | `interface` | Authority, snapshots, preflight, durable jobs/worker, publication/query adapters |
@@ -116,8 +124,9 @@ the installed registry so historical records remain readable.
 
 `SolverRegistry` contains immutable `SolverSpec` entries and explicit defaults.
 `default_registry()` registers serial NN (`visited-scan-v1` and `remaining-array-v1`),
-serial GA (`serial-generational-v1`), and fixed-work multicore NN (`visited-scan-threaded-v1`)
-and GA (`generational-threaded-v1`).
+serial GA (`serial-generational-v1`) and serial SA (`serial-reversal-v1`). Fixed-work
+multicore implementations are `visited-scan-threaded-v1`, `generational-threaded-v1`
+and `reversal-threaded-v1`, respectively. All registered solvers support both distance conventions.
 It performs no filesystem/plugin discovery. Add concrete registrations there, never placeholders
 or imports that silently fall back. Test-only scripted GA/SA adapters are non-native
 orchestration fixtures, not algorithms or advertised capabilities.
@@ -147,6 +156,30 @@ as `.threads`; the runner validates it against requested resources. Multicore
 NN and GA use bounded GIL-free native calls. See the [resource and reference
 contracts](exact-and-multicore.md). Unsupported timed/history combinations are tested
 for explicit rejection, not advertised as implemented.
+
+Multicore GA uses `solve` once per population, with threads working within that population.
+Only multicore SA uses `solve_batch` across logical invocations with preassigned seeds.
+The runner and analysis share `uses_concurrent_batch` to distinguish these cases. Campaigns
+with a concurrent batch use v4 records; overlapping chain times are not summed as elapsed time.
+
+For a bounded local fixed-work pilot, use
+`uv run --locked --group analysis python tools/sa_runner_scaling_pilot.py --output results/sa-pilot`.
+It creates a new directory, validates identical chains across thread counts, and uses the
+shared report renderer. Thread counts must fit the actual allocation/affinity. Results
+from an unisolated workstation are exploratory, not cluster or SIMD evidence.
+`tools/sa_history_pilot.py --output results/sa-history` creates a separate serial
+diagnostic with genuine recorded best-cost checkpoints; recording overhead is charged
+to the search, so do not use that run as a throughput measurement.
+`tools/sa_distance_batch_pilot.py` compares a strict shared distance matrix against a
+NumPy batching candidate and records bitwise differences; it does not establish SIMD
+instructions or modify the solver.
+
+The owner may run `tools/sa_cuda_probe.py` inside an approved GPU allocation. It records
+the CUDA runtime/driver, visible logical devices and a checked test kernel; its
+`nvidia-smi` inventory is host-wide, not proof of allocated devices. A missing device,
+failed kernel or simulator exits nonzero. This is a compatibility probe, not a CUDA SA
+implementation or performance result. Cluster access, staging and jobs follow
+[the owner-operated policy](hpc-resources.md).
 
 The pytest-independent conformance helper provides a direct check:
 

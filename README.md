@@ -1,15 +1,15 @@
 # Computational Methods Project: TSP Heuristics and HPC
 
-Available solvers for the Traveling Salesman Problem: two serial nearest-neighbour (NN)
-implementations, a serial genetic algorithm (GA), and fixed-work multicore NN and GA.
-Simulated annealing (SA) can be planned in a manifest but has no registered solver.
+Solve the Traveling Salesman Problem with nearest neighbour (NN), a genetic algorithm (GA),
+or reversal-based simulated annealing (SA). All three support serial and fixed-work
+multicore execution. NN offers two serial implementations.
 
 **Research question:** How do implementation choices, memory behavior and parallel
 execution affect solution quality under limited computational budgets?
 
-The NumPy/Numba solvers use the instance's declared objective: unrounded `euclidean_2d`
-for generated instances by default, or per-edge rounded `tsplib_euc_2d` for [imported
-benchmarks](docs/tsplib.md). Compare costs only within the same convention.
+NN, GA, and CPU SA use the declared unrounded `euclidean_2d` or per-edge rounded
+`tsplib_euc_2d` objective. Experimental CUDA SA supports only unrounded distances.
+Compare costs only within the same convention; see [imported benchmarks](docs/tsplib.md).
 The runner saves seeds, validated tours and phase timings; analysis flags failed, incomplete and duplicate attempts.
 
 ## Quick start
@@ -33,19 +33,21 @@ uv run --locked --extra interface python tools/local_app.py
 ```
 
 Open http://127.0.0.1:5173 and pair with the secret you entered at the terminal prompt.
-On Linux, generate an instance, review and run an NN or GA job, then inspect the result.
+On Linux, generate an instance, review and run an NN, GA or SA job, then inspect the result.
 On macOS, run from the CLI and [browse saved shards](docs/interface.md#browser-local-results).
 Standalone `serve` is read-only by default; the launcher explicitly enables jobs.
 
 For a CLI example, [run the square NN manifest](docs/usage.md#run-a-manifest) and
 [analyze its four trials](docs/usage.md#analyze-result-shards). Use a new output path each time.
-For Python, see [NN](docs/usage.md#run-nearest-neighbour) and [serial GA](docs/usage.md#run-serial-ga).
+See [serial SA](docs/usage.md#run-serial-sa) for an executable example.
 
 ## Documentation
 
 | Reference | Contents |
 | --- | --- |
 | [TSPLIB coordinate import](docs/tsplib.md) | Offline symmetric EUC_2D artifacts and objective-specific reference costs and native NN/GA benchmark checks |
+| [Solver comparison data](benchmarks/2026-12-13/README.md) | Measured NN/GA/SA tables, reproducible runner records and separate Aion/Iris SA timings |
+| [Longer SA scaling data](benchmarks/2026-12-13-long/README.md) | Matched-work CPU and 1/2/4-GPU experiments, plus NN/GA/SA comparison on Aion |
 | [Usage](docs/usage.md) | CLI workflow, analysis, records/provenance and Python APIs |
 | [Shared contracts](docs/contracts.md) | Data, objective, results, validation and fair comparisons |
 | [Algorithm specifications](docs/algorithm-baselines.md) | NN/GA/SA rules, operators, budgets and checkpoints |

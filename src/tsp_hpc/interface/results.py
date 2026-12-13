@@ -121,7 +121,7 @@ class ResultPublisher:
             if instance.instance.n_cities > self.limits.max_cities:
                 raise InterfaceError("geometry_too_large", "Instance exceeds the publication city bound.", 413)
             logical = None
-            if record["schema_version"] == 3:
+            if record["schema_version"] >= 3:
                 logical = []
                 for index, entry in enumerate(record["logical_results"]):
                     times = entry["timings"]
@@ -154,7 +154,7 @@ class ResultPublisher:
                        "geometry_revision": geometry_revision, "solver_seed": str(search["solver_seed"]),
                        "trial_seed": str(record["requested_plan"]["trial_seed"]),
                        "variant": search["variant"], "parameters": search["parameters"], "budget": search["budget"],
-                       "budget_scope": "per-logical-invocation" if record["schema_version"] == 3 else "legacy-nn-batch",
+                       "budget_scope": "per-logical-invocation" if record["schema_version"] >= 3 else "legacy-nn-batch",
                        "record_history": search["record_history"], "history_policy": search.get("history_policy"),
                        "logical_search_ids": search.get("logical_search_ids"), "logical_results": logical,
                        "result": result, "timings": record["timings"], "error_phase": row["error_phase"],

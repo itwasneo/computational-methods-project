@@ -5,6 +5,7 @@
   import type { ScientificConfiguration, DistanceMode } from '../contracts';
   import OperationStatus from '../components/OperationStatus.svelte';
   import { gaDefaults, gaWork, restoreGa } from './ga';
+  import { saDefaults, saWork, restoreSa } from './sa';
   import { reveal } from '../focus';
   let {
     view,
@@ -15,17 +16,28 @@
     untrack(() => view.capabilities?.output_root?.root_id ?? ''),
   );
   const saved = store.read();
-  let algorithm = $state<'nn' | 'ga'>(saved?.algorithm ?? 'nn');
+  let algorithm = $state<'nn' | 'ga' | 'sa'>(saved?.algorithm ?? 'nn');
   let ga = $state({ ...(saved?.ga ?? gaDefaults) });
+  let sa = $state({ ...(saved?.sa ?? saDefaults) });
+  const matchesObjective = (i: Record<string, unknown>) => {
+    const kind = view.snapshot?.instance.distance_kind;
+    return !kind || (Array.isArray(i.distance_kinds) && i.distance_kinds.includes(kind));
+  };
   const supports = (a: string, b: string) =>
     view.capabilities?.implementations.some(
-      (i) => i.algorithm === a && i.backend === b && i.available,
+      (i) => i.algorithm === a && i.backend === b && i.available && matchesObjective(i),
     );
   let backend = $state<'serial' | 'multicore'>(saved?.backend ?? 'serial');
   let threads = $state(saved?.threads ?? 1);
   const availableImplementations = () =>
     view.capabilities?.implementations
-      .filter((i) => i.algorithm === algorithm && i.available === true && i.backend === backend)
+      .filter(
+        (i) =>
+          i.algorithm === algorithm &&
+          i.available === true &&
+          i.backend === backend &&
+          matchesObjective(i),
+      )
       .map((i) => String(i.implementation)) ?? [];
   const initialChoices = untrack(availableImplementations);
   const missingSaved = saved?.implementations.some((id) => !initialChoices.includes(id));
@@ -67,6 +79,7 @@
     store.save({
       algorithm,
       ga: algorithm === 'ga' ? ga : previous?.ga,
+      sa: algorithm === 'sa' ? sa : previous?.sa,
       backend,
       threads,
       implementations,
@@ -86,7 +99,7 @@
     });
   }
   function algorithmChanged(event: Event) {
-    algorithm = (event.currentTarget as HTMLSelectElement).value as 'ga' | 'nn';
+    algorithm = (event.currentTarget as HTMLSelectElement).value as 'ga' | 'nn' | 'sa';
     backend = supports(algorithm, 'serial') || algorithm === 'ga' ? 'serial' : 'multicore';
     threads = 1;
     if (backend === 'multicore') {
@@ -144,6 +157,9 @@
     if (configuration.algorithm === 'ga') {
       algorithm = 'ga';
       ga = restoreGa(configuration);
+    } else if (configuration.algorithm === 'sa') {
+      algorithm = 'sa';
+      sa = restoreSa(configuration);
     } else {
       algorithm = 'nn';
       startOverride = (configuration.budget.start_cities as number[]).join(',');
@@ -201,11 +217,17 @@
       const work =
         algorithm === 'ga'
           ? gaWork(ga, timed ? seconds : null, view.capabilities?.limits.max_logical_searches ?? 0)
-          : {
-              parameters: {},
-              budget: { start_cities, ...(timed ? { time_limit_s: seconds } : {}) },
-              logical_search_ids: null,
-            };
+          : algorithm === 'sa'
+            ? saWork(
+                sa,
+                timed ? seconds : null,
+                view.capabilities?.limits.max_logical_searches ?? 0,
+              )
+            : {
+                parameters: {},
+                budget: { start_cities, ...(timed ? { time_limit_s: seconds } : {}) },
+                logical_search_ids: null,
+              };
       const configuration: ScientificConfiguration = {
         algorithm,
         backend,
@@ -262,6 +284,9 @@
               Nearest neighbour (NN)
             </option>
             <option value="ga" disabled={!supports('ga', 'serial')}>Genetic algorithm (GA)</option>
+            <option value="sa" disabled={!supports('sa', 'serial')}>
+              Simulated annealing (SA)
+            </option>
           </select>
         </label>
         <label>
@@ -287,6 +312,11 @@
         </label>
         {#if backend === 'multicore'}<p>
             One job, bounded native threads. Timed runs and progress histories are not supported.
+            {#if algorithm === 'ga'}
+              Threads construct and score children within each population. Populations run in order.
+            {:else if algorithm === 'sa'}
+              SA chains run concurrently; batch wall time is not the sum of chain durations.
+            {/if}
           </p>{/if}
         <div>
           Implementations{#each available as id (id)}<label>
@@ -312,7 +342,7 @@
               oninput={(e) => (startOverride = e.currentTarget.value)}
               aria-describedby="starts-help"
             />
-          </label>{:else}
+          </label>{:else if algorithm === 'ga'}
           <label>
             Ordered population IDs <input
               required
@@ -367,6 +397,73 @@
                 bind:value={ga.generations}
               />
             </label>{/if}
+        {:else}
+          <label>
+            Ordered chain IDs <input
+              required
+              bind:value={sa.chains}
+              aria-describedby="chains-help"
+            />
+          </label>
+          <label>
+            Initial temperature <input
+              type="number"
+              min="0"
+              step="any"
+              required
+              bind:value={sa.initial_temperature}
+            />
+          </label>
+          <label>
+            Cooling factor <input
+              type="number"
+              min="0"
+              max="1"
+              step="any"
+              required
+              bind:value={sa.cooling_factor}
+            />
+          </label>
+          <label>
+            Minimum temperature <input
+              type="number"
+              min="0"
+              step="any"
+              required
+              bind:value={sa.minimum_temperature}
+            />
+          </label>
+          <label>
+            Cost check interval (proposals) <input
+              type="number"
+              min="1"
+              step="1"
+              required
+              bind:value={sa.cost_check_interval}
+            />
+          </label>
+          <label>
+            <input type="checkbox" bind:checked={sa.proposalLimit} />
+            Limit proposals per chain
+          </label>
+          {#if sa.proposalLimit}<label>
+              Maximum proposals <input
+                type="number"
+                min="0"
+                step="1"
+                required
+                bind:value={sa.proposals}
+              />
+            </label>{/if}
+          {#if timed}<label>
+              Time check interval (proposals) <input
+                type="number"
+                min="1"
+                step="1"
+                required
+                bind:value={sa.time_check_interval_proposals}
+              />
+            </label>{/if}
         {/if}
         <label>
           Repetitions
@@ -387,6 +484,9 @@
           Comma-separated IDs, one independent population per ID. Limits apply to each population.
           Zero generations evaluates the initial population; disable the generation limit for a
           time-only run.
+        </p>{:else if algorithm === 'sa'}<p id="chains-help">
+          Comma-separated IDs, one independent chain per ID. Limits apply to each chain. Zero
+          proposals evaluates the initial tour; disable the proposal limit for a time-only run.
         </p>{:else}<p id="starts-help">
           Comma-separated city IDs. Both modes use the same input and ordered starts. Empty starts
           mean zero work. NN is deterministic.

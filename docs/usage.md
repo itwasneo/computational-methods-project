@@ -60,6 +60,58 @@ work. Even an empty runner workload follows full setup policy. Explicit trusted 
 registries support [adapter integration](development.md#solver-registration-and-conformance),
 not caller-supplied imports or fallback algorithms.
 
+### Comparing solver inputs
+
+NN, GA and CPU SA use the same `tsp-hpc run` command, manifest structure,
+instance binding, distance-mode and resource settings, and output/analysis
+workflow. Their search-specific settings differ:
+
+| | NN | GA | SA |
+|---|---|---|---|
+| Independent work | ordered `start_cities` | ordered `logical_search_ids` (populations) | ordered `logical_search_ids` (chains) |
+| Work limit | the start list | `max_generations` per population | `max_proposals` per chain |
+| Parameters | none | population, tournament and elite sizes; crossover and mutation probabilities | initial and minimum temperature, cooling factor, cost-check interval |
+| Serial time limit and history | supported | supported | supported |
+| Fixed-work multicore | `visited-scan-threaded-v1` | `generational-threaded-v1` | `reversal-threaded-v1` |
+
+`solver_seed` and repetitions belong to the shared experiment. The GA and SA
+logical IDs derive reproducible per-search seeds; NN enumerates starts. An
+optional SA time limit has a proposal checkpoint interval, so it can overshoot.
+The multicore implementations do not support timed stopping or history.
+Work units differ across algorithms; equal numeric budgets are not equal work.
+The CUDA pilot is a separate experimental API, not a runner execution backend.
+
+## Run serial SA
+
+The supplied square example runs two independently seeded serial chains with
+1,000 proposals each and records best-so-far history:
+
+```bash
+uv run --locked tsp-hpc run examples/manifests/sa-fixed-work.json \
+  --instance instance-v1-434c24120a05da693ed0f22582acc664ddef0f054a900905b4cf275ba68f5699=examples/instances/square.json \
+  --output results/sa.jsonl
+uv run --locked --group analysis tsp-hpc analyze results/sa.jsonl \
+  --manifest examples/manifests/sa-fixed-work.json \
+  --references examples/references/square.json --output results/sa-report
+```
+
+Create `results/` first and choose new output paths. CPU SA supports both unrounded
+`euclidean_2d` and per-edge rounded `tsplib_euc_2d`. Proposals are scored using
+four edges, while applying an accepted segment reversal can take O(n). Each
+chain cools after every proposal and returns an independently checked best tour.
+For background, see Kirkpatrick, Gelatt and Vecchi,
+[*Optimization by Simulated Annealing*](https://doi.org/10.1126/science.220.4598.671)
+(1983), and Croes, [*A Method for Solving Traveling-Salesman Problems*](https://doi.org/10.1287/opre.6.6.791)
+(1958) for historical TSP exchange context. This implementation follows the team's
+specified variant, not a claimed reproduction of either paper.
+The fixed-work `reversal-threaded-v1` backend runs ordered chains in threads.
+Specify the multicore backend and thread count explicitly. It rejects time limits
+and histories. Its v4 record reports `batch_wall_time_s` separately; overlapping
+per-chain durations must not be summed as elapsed wall time.
+The [threaded example](../examples/manifests/sa-threaded-fixed-work.json) fixes
+the same two logical chains at one and two threads; the latter requires at least
+two allowed CPUs. It is a correctness example, not a scaling benchmark.
+
 ## Analyze result shards
 
 ```bash
@@ -95,13 +147,15 @@ or blocked comparisons, **2** invalid records/options or I/O errors. `--max-plot
 skips summary plots if too many groups have usable trials. It skips history plots separately
 if too many usable attempts have recorded points. Tables remain complete.
 
-Trials run one at a time; fixed-work NN can use threads within a trial. The CLI help and report
-notes say “serial” in both cases. Check `backend` and `threads_per_worker` in `trials.csv`.
+Trials run one at a time. Within a fixed-work trial, NN can parallelize starts, GA can
+parallelize work within a population, and SA can parallelize chains. Check `backend` and
+`threads_per_worker` in `trials.csv`.
 Review paths and provenance before sharing reports.
 
 ### Validation and comparison rules
 
-The reader accepts runner envelopes v1/v2 (fixed-work NN) and v3 (logical outcomes).
+The reader accepts runner envelopes v1/v2 (fixed-work NN), v3 (logical outcomes,
+including multicore NN and GA) and v4 (including concurrent SA batches).
 Shared manifest reconstruction checks IDs/seeds/streams; validation covers tour structure,
 actual work, stopping/history, metadata, reduction, timings, summary counts and receipts.
 Historical implementations need not be installed. Record validation does **not**
@@ -186,8 +240,9 @@ only and obey the attempt-count plot ceiling. Targets are goals, not optimality 
 
 ## JSONL records and timing boundaries
 
-A new shard uses envelope `schema_version: 3` and one fresh `campaign_id`. Envelope,
-manifest, solver-variant and HTTP versions are independent; a campaign cannot mix envelopes.
+Each new shard has a fresh `campaign_id`. Campaigns requesting multicore SA use
+`schema_version: 4` for every record, including NN and GA trials. Other campaigns use
+`schema_version: 3`. Envelope, manifest, solver-variant and HTTP versions are independent.
 
 | Record/field | Meaning |
 | --- | --- |
@@ -206,7 +261,11 @@ interrupts and persistence errors abort the campaign.
 Timings are successful phase observations; absent failure fields mean unknown, not zero.
 Distance-preparation wall time includes helper warm-up and preprocessing; solve wall time
 includes wrapper overhead, search and solver validation. Runner validation is additional.
-These nested fields **overlap**. Logical timings sum accepted entries only.
+These nested fields **overlap**. For sequential invocations, including multicore GA,
+logical timings sum accepted entries.
+For a v4 concurrent SA batch, `batch_wall_time_s` is observed separately and
+the aggregate search/solver-validation clocks are absent; individual chain clocks
+overlap. A failed batch retains no partial chain results.
 
 `pre_persistence_time_s` ends before trial serialization. Summary receipts span trial
 entry through that line's `fsync`; persistence time includes serialization/write/flush/
@@ -223,7 +282,7 @@ the package, not the caller's working directory.
 
 ### Native execution and compiler observations
 
-V3's paired `runtime.compiler` and `native_execution` observations distinguish declared
+In v3 and v4, paired `runtime.compiler` and `native_execution` observations distinguish declared
 native requirements from verification. Resolved settings include JIT, bounds checks,
 optimization (`max` versus `3`), vectorization/AVX/debug, CPU targeting and LLVM host
 observations. They affect comparison context, not scientific IDs or RNG streams.
@@ -242,7 +301,7 @@ machine-code origin, absence of embedded object-mode regions, hardware identity 
 
 ## Build provenance
 
-`runtime.build` (v2/v3) contains `schema_version: 1`, `method`, `status` and nullable
+`runtime.build` (v2/v3/v4) contains `schema_version: 1`, `method`, `status` and nullable
 `identity`; `runtime.source` retains revision/dirty observations.
 
 | Evidence | Method / status | Treatment |
@@ -436,6 +495,9 @@ assert result.work.full_tour_evaluations == 17  # 5 initial tours + 3 × 4 offsp
 For a [CLI run](#run-a-manifest), copy the [square NN manifest](../examples/manifests/nn-fixed-work.json).
 Set `algorithm` to `ga`, use the `budget` and `parameters` above, and keep one serial
 execution with `implementation` set to `serial-generational-v1`.
+For fixed-work multicore GA, use `backend: multicore`, `implementation: generational-threaded-v1`
+and set `resources.threads_per_worker`. Populations still run in order; threads construct
+and score children within each generation.
 
 ## Distance preparation and compiled callers
 

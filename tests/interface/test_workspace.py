@@ -1,6 +1,7 @@
 """Read-only catalog confinement and lifecycle checks, independent of web extras."""
 
 import os
+import stat
 
 import pytest
 
@@ -83,6 +84,58 @@ def test_changes_invalidate_catalog_until_refresh(catalog, tmp_path, change):
     with pytest.raises(InterfaceError):
         with catalog.open_source(old["items"][0]["artifact_handle"], old["revision"]):
             pytest.fail("old catalog handles must not open")
+
+
+@pytest.mark.parametrize("name", ["new.json", ".hidden", "notes.txt"])
+@pytest.mark.parametrize("nested", [False, True])
+def test_new_entry_invalidates_even_when_directory_metadata_collides(tmp_path, monkeypatch, name, nested):
+    from tsp_hpc.interface import workspace
+
+    original = workspace._stamp
+    def colliding_directory_stamp(info):
+        value = original(info)
+        return (*value[:3], 0, 0, 0) if stat.S_ISDIR(info.st_mode) else value
+    monkeypatch.setattr(workspace, "_stamp", colliding_directory_stamp)
+    directory = tmp_path / "sub" if nested else tmp_path
+    directory.mkdir(exist_ok=True)
+    (directory / "existing.json").write_text("{}")
+    catalog = WorkspaceCatalog(tmp_path)
+    try:
+        catalog.refresh()
+        original_page = catalog.page()
+        (directory / name).write_text("{}")
+        with pytest.raises(InterfaceError) as error:
+            catalog.page()
+        assert error.value.code == "stale_revision"
+        catalog.refresh()
+        assert catalog.page()["revision"] != original_page["revision"]
+    finally:
+        catalog.close()
+
+
+def test_changed_names_during_refresh_fail_closed_even_with_matching_metadata(tmp_path, monkeypatch):
+    from tsp_hpc.interface import workspace
+
+    (tmp_path / "existing.json").write_text("{}")
+    original_stamp = workspace._stamp
+    def colliding_directory_stamp(info):
+        value = original_stamp(info)
+        return (*value[:3], 0, 0, 0) if stat.S_ISDIR(info.st_mode) else value
+    monkeypatch.setattr(workspace, "_stamp", colliding_directory_stamp)
+    catalog = WorkspaceCatalog(tmp_path)
+    original_names = catalog._matches_names
+    def add_during_check(fd, names):
+        (tmp_path / "new.json").write_text("{}")
+        return original_names(fd, names)
+    monkeypatch.setattr(catalog, "_matches_names", add_during_check)
+    try:
+        with pytest.raises(InterfaceError) as error:
+            catalog.refresh()
+        assert error.value.code == "stale_revision"
+        with pytest.raises(InterfaceError, match="refresh"):
+            catalog.page()
+    finally:
+        catalog.close()
 
 
 def test_hidden_symlink_special_and_unsupported_files_are_not_candidates(tmp_path):

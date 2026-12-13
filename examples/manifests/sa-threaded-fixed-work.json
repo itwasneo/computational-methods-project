@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "instances": [{
+    "instance_id": "instance-v1-434c24120a05da693ed0f22582acc664ddef0f054a900905b4cf275ba68f5699",
+    "coordinate_checksum": "5bd594629b558cec3174cb988c57d2c4dc5e8ef38a0d352d32ee9e535ddc5275",
+    "n_cities": 4,
+    "distance_kind": "euclidean_2d",
+    "instance_seed": null
+  }],
+  "experiments": [{
+    "instance_id": "instance-v1-434c24120a05da693ed0f22582acc664ddef0f054a900905b4cf275ba68f5699",
+    "algorithm": "sa",
+    "budget": {"max_proposals": 1000},
+    "logical_search_ids": ["chain-0", "chain-1"],
+    "solver_seed": 42,
+    "repetitions": [0],
+    "executions": [
+      {"backend": "multicore", "distance_mode": "on_demand", "implementation": "reversal-threaded-v1",
+       "resources": {"profile": "local-cpu", "threads_per_worker": 1}},
+      {"backend": "multicore", "distance_mode": "on_demand", "implementation": "reversal-threaded-v1",
+       "resources": {"profile": "local-cpu", "threads_per_worker": 2}}
+    ]
+  }]
+}

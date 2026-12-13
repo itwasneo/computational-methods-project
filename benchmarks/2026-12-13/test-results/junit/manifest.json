@@ -1,0 +1,140 @@
+{
+  "normalization": "Absolute workspace prefix replaced with REPO/; test content and outcomes otherwise unchanged.",
+  "runs": [
+    {
+      "file": "sa-final-candidate-python.xml.gz",
+      "original_sha256": "fe3c8e79787b8a4e6f6a77f4ed228571a278a5a7183e478cdb1f431ba6b8974e",
+      "normalized_sha256": "5c8ec44254d573aa846fe4685ba3aaf913b539582840791f4ddbce4e83f0fdfa",
+      "tests": 1573,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 23
+    },
+    {
+      "file": "sa-release-acceptance-final.xml.gz",
+      "original_sha256": "9ca6b65b5c2a11b2b9291ac7ee07b82c1af409c4482826695522a94cb3fd9afe",
+      "normalized_sha256": "9ca6b65b5c2a11b2b9291ac7ee07b82c1af409c4482826695522a94cb3fd9afe",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "sa-release-acceptance.xml.gz",
+      "original_sha256": "f2775e88cb1adcd01b539a2ab2a2c8b2f41a8142c52aa85d14c132db10cec016",
+      "normalized_sha256": "f2775e88cb1adcd01b539a2ab2a2c8b2f41a8142c52aa85d14c132db10cec016",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "sa-release-chromium.xml.gz",
+      "original_sha256": "d944ecf16df8a598fd262c466153d8f8522073f791dbec7d55ac4b2f9064d51c",
+      "normalized_sha256": "d944ecf16df8a598fd262c466153d8f8522073f791dbec7d55ac4b2f9064d51c",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "sa-release-cuda-wheel.xml.gz",
+      "original_sha256": "8e6f633c911c12ccb7765d7135a9601833ad7f18c828acc91b3c6f096003adff",
+      "normalized_sha256": "8e6f633c911c12ccb7765d7135a9601833ad7f18c828acc91b3c6f096003adff",
+      "tests": 522,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "sa-release-cuda.xml.gz",
+      "original_sha256": "910317084a9db78b5767036e19eb30727c39eb9f7ede65b206deb97f8be2b93d",
+      "normalized_sha256": "910317084a9db78b5767036e19eb30727c39eb9f7ede65b206deb97f8be2b93d",
+      "tests": 522,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "sa-release-firefox.xml.gz",
+      "original_sha256": "432b202cdb019110b7ec1efa288fcd1ff8cfe6076760da98b5ad16719d377baa",
+      "normalized_sha256": "0a82acb234dadad37950d72a8ab4950c3a83b2bcdff61029afbd8831932ed3e1",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "file": "sa-release-python.xml.gz",
+      "original_sha256": "25a9ca0426bc272f5578d06a8698e5c03080a0b15c3cebf50c1e18d5336913bf",
+      "normalized_sha256": "00e539e5b1fd249931b0a0970e37a6bc0fc9b0a2914e50f49bf827692fb59397",
+      "tests": 1554,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 23
+    },
+    {
+      "file": "sa-rounded-acceptance.xml.gz",
+      "original_sha256": "786a8e2684bfb9507be5b05f962e7459d3cb0ad3802eedea2e8e550414acba05",
+      "normalized_sha256": "786a8e2684bfb9507be5b05f962e7459d3cb0ad3802eedea2e8e550414acba05",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "sa-rounded-chromium.xml.gz",
+      "original_sha256": "d61946732a9691004707ca7a2b8aeaca065ab932b068a0ee6eb88485e4b3fee9",
+      "normalized_sha256": "d61946732a9691004707ca7a2b8aeaca065ab932b068a0ee6eb88485e4b3fee9",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "sa-rounded-cuda-wheel.xml.gz",
+      "original_sha256": "eeef3af2fc4a297dbb8548225e8edfcdeb5fca18b28de75db3d217ba5458d85b",
+      "normalized_sha256": "eeef3af2fc4a297dbb8548225e8edfcdeb5fca18b28de75db3d217ba5458d85b",
+      "tests": 521,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "sa-rounded-firefox.xml.gz",
+      "original_sha256": "7c4ea872038e0ca989e0010af747b4ea8542965a5a580a6626d17d53a8c9f91d",
+      "normalized_sha256": "76c3c86636e99173edca68d659ad0684845f4b92d4c7242646cb28f57576ca81",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "file": "sa-rounded-full-final.xml.gz",
+      "original_sha256": "bd42fa818afe04d93f02fb8d9fab2f1f678d9aa0fcdcfd6e91ae745cac640b8a",
+      "normalized_sha256": "7f4dd11fff9f0dad4fa11b9a36efb24a14d00d0c9fdc229d7ebe2d082287c670",
+      "tests": 1562,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 23
+    },
+    {
+      "file": "sa-single-commit-python.xml.gz",
+      "original_sha256": "ab9a9aec832f67002ab0e793427f1ede95965c55702b0b5ad8dc01d5e71509a9",
+      "normalized_sha256": "677d4871db671f31f9651ecf33b9291436890b9e2e1a167757c45e3d4e43c0c5",
+      "tests": 1574,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 23
+    },
+    {
+      "file": "sa-publish-python.xml.gz",
+      "original_sha256": "12d15067b13022c1437b94a797f4e747f8c3b0bdc6a9aff2ba22120fe87bb8cc",
+      "normalized_sha256": "5b9341ceeb7eef1a86ab416800145ccae720f14910168368ec906e182204bbaa",
+      "tests": 1574,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 23
+    }
+  ]
+}
