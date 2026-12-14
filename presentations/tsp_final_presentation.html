@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Final research presentation: TSP heuristics, graph structure, solution quality and parallel execution.">
+  <title>Traveling Salesman Problem — Final Research Presentation</title>
+  <style>
+    :root {
+      --ink: #182638; --text: #344256; --muted: #536277; --accent: #245488;
+      --line: #d7e0e9; --wash: #f2f5f8; --rust: #a24b28; --green: #207462;
+      --scale: 1;
+      font-family: Arial, "Liberation Sans", sans-serif;
+      color: var(--ink); background: #e5e9ee; font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .slide {
+      width: 1280px; height: 720px; padding: 45px 68px 27px; margin: 24px auto;
+      background: white; display: flex; flex-direction: column; overflow: hidden;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 64px; line-height: 1.08; letter-spacing: -.025em; }
+    h2 { font-size: 42px; line-height: 1.13; letter-spacing: -.02em; }
+    h3 { font-size: 25px; line-height: 1.2; }
+    p, li { font-size: 25px; line-height: 1.35; color: var(--text); }
+    strong { color: var(--ink); }
+    a { color: var(--accent); }
+    .eyebrow { margin-bottom: 12px; color: var(--accent); font-size: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .body { flex: 1; min-height: 0; padding: 24px 0 15px; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+    .lead { max-width: 1030px; font-size: 30px; line-height: 1.35; }
+    .small { font-size: 21px; line-height: 1.32; }
+    .tiny { font-size: 18px; line-height: 1.3; color: var(--muted); }
+    .source { color: var(--muted); font-size: 16px; line-height: 1.28; }
+    .callout { padding: 15px 20px; border-left: 4px solid var(--accent); background: var(--wash); font-size: 22px; line-height: 1.3; }
+    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 38px; align-items: center; }
+    .columns.wide-left { grid-template-columns: 1.18fr .82fr; }
+    .columns.wide-right { grid-template-columns: .82fr 1.18fr; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { border-top: 4px solid var(--accent); background: var(--wash); padding: 20px 21px; min-height: 175px; }
+    .card:nth-child(2) { border-color: var(--rust); }
+    .card:nth-child(3) { border-color: var(--green); }
+    .card h3 { margin-bottom: 10px; }
+    .card p { font-size: 21px; line-height: 1.33; }
+    .metric { font-size: 64px; line-height: 1; color: var(--accent); font-weight: 700; }
+    .metric-label { margin-top: 8px; font-size: 21px; color: var(--ink); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    ul, ol { margin: 0; padding-left: 28px; }
+    li + li { margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 0 14px 10px 0; color: var(--muted); font-size: 17px; text-transform: uppercase; letter-spacing: .035em; }
+    td { padding: 11px 14px 11px 0; border-top: 1px solid var(--line); font-size: 22px; line-height: 1.2; color: var(--text); vertical-align: middle; }
+    td:first-child { color: var(--ink); font-weight: 700; }
+    td:last-child, th:last-child { padding-right: 0; }
+    .compact td { padding-top: 7px; padding-bottom: 7px; font-size: 20px; }
+    .compact th { font-size: 16px; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .center { text-align: center; }
+    .blue { color: var(--accent); }
+    .rust { color: var(--rust); }
+    .green { color: var(--green); }
+    .bar-chart { display: grid; gap: 13px; }
+    .bar-row { display: grid; grid-template-columns: 115px 1fr 100px; gap: 13px; align-items: center; font-size: 21px; }
+    .track { height: 22px; background: #edf1f5; }
+    .bar { height: 100%; background: var(--accent); }
+    .bar.rust { background: var(--rust); }
+    .bar.green { background: var(--green); }
+    .bar-value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .diagram { width: 100%; height: auto; display: block; }
+    .chart-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 25px; font-size: 19px; color: var(--muted); }
+    .chart-legend span { white-space: nowrap; }
+    .chart-legend .nn { color: var(--accent); }
+    .chart-legend .ga { color: var(--rust); }
+    .chart-legend .sa { color: var(--green); }
+    .chart-legend b { padding-right: 5px; }
+    .sa-study .metric { color: var(--green); }
+    .sa-study .bar { background: var(--green); }
+    .visual { background: var(--wash); border: 1px solid var(--line); padding: 15px; }
+    .formula { font-size: 34px; color: var(--ink); text-align: center; line-height: 1.3; }
+    .formula small { font-size: 20px; color: var(--muted); }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .step { border-top: 3px solid var(--accent); padding-top: 14px; }
+    .step span { color: var(--accent); font-size: 17px; font-weight: 700; }
+    .step h3 { margin: 7px 0; }
+    .step p { font-size: 21px; }
+    .sa-steps .step { border-top-color: var(--green); }
+    .sa-steps .step span { color: var(--green); }
+    footer { display: flex; justify-content: space-between; gap: 20px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 15px; color: var(--muted); }
+    footer span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .controls { display: none; }
+    html.js body { overflow: hidden; }
+    html.js .deck { position: fixed; inset: 0 0 48px; }
+    html.js .slide { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%) scale(var(--scale)); display: none; }
+    html.js .slide.active { display: flex; }
+    html.js .controls { position: fixed; inset: auto 0 0; height: 48px; display: flex; align-items: center; justify-content: center; gap: 18px; background: #e5e9ee; color: var(--muted); font-size: 14px; }
+    button { font: inherit; padding: 5px 12px; border: 1px solid #b4c1cf; border-radius: 3px; background: white; color: var(--ink); cursor: pointer; }
+    button:disabled { opacity: .45; cursor: default; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    #counter { min-width: 56px; text-align: center; }
+    .hint { font-size: 13px; }
+    @media (max-width: 700px) { .hint { display: none; } html.js .controls { gap: 8px; } }
+    @media print {
+      @page { size: 1280px 720px; margin: 0; }
+      html, html.js body { background: white; overflow: visible; }
+      html.js .deck { position: static; }
+      .slide, html.js .slide { display: flex !important; position: relative; left: auto; top: auto; margin: 0; width: 1280px; height: 720px; transform: none !important; break-after: page; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .slide:last-child { break-after: auto; }
+      .controls, html.js .controls, noscript { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+<main class="deck" aria-label="Final TSP research presentation">
+
+  <section class="slide active" id="slide-1">
+    <header><p class="eyebrow">Computational Methods · Final research presentation</p></header>
+    <div class="body">
+      <h1>Traveling Salesman Problem<br>Heuristics in Practice</h1>
+      <p class="lead">How do graph structure, search choices and parallel execution shape the tours we find?</p>
+      <p class="small"><strong>Nearest neighbour · Genetic algorithm · Simulated annealing</strong></p>
+      <p class="small">Kaan Yildiz · Andrii Ushakov · Jose Valdivia Aguero<br>Individual studies, followed by a shared-input comparison using Jose's campaign</p>
+    </div>
+    <footer><span>Final results · snapshot dated 14 December 2026</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="slide-3">
+    <header><p class="eyebrow">The problem</p><h2>Visit every city once and return to the start</h2></header>
+    <div class="body columns">
+      <div>
+        <p>Find a closed tour with the smallest total edge cost.</p>
+        <p class="formula" style="margin:25px 0">L = Σ d(city<sub>i</sub>, city<sub>i+1</sub>)</p>
+        <p class="small">For symmetric distances, fixing the first city and ignoring reversal leaves <strong>(n − 1)! / 2</strong> distinct tours.</p>
+        <p class="small" style="margin-top:16px">A heuristic trades a guarantee of optimality for a practical search.</p>
+      </div>
+      <div class="visual">
+        <svg class="diagram" viewBox="0 0 490 260" role="img" aria-label="Six-city example route on a weighted graph">
+          <g stroke="#c3cfda" stroke-width="2" fill="none">
+            <path d="M75 65 L220 32 L404 76 L430 195 L244 225 L65 185 Z"/>
+            <path d="M75 65 L404 76 M75 65 L430 195 M75 65 L244 225 M220 32 L430 195 M220 32 L244 225 M220 32 L65 185 M404 76 L244 225 M404 76 L65 185 M430 195 L65 185"/>
+          </g>
+          <path d="M75 65 L220 32 L404 76 L430 195 L244 225 L65 185 Z" stroke="#245488" stroke-width="6" fill="none" stroke-linejoin="round"/>
+          <g fill="#182638"><circle cx="75" cy="65" r="10"/><circle cx="220" cy="32" r="10"/><circle cx="404" cy="76" r="10"/><circle cx="430" cy="195" r="10"/><circle cx="244" cy="225" r="10"/><circle cx="65" cy="185" r="10"/></g>
+          <text x="245" y="255" text-anchor="middle" fill="#536277" font-size="17">Illustrative tour; costs are not shown</text>
+        </svg>
+      </div>
+    </div>
+    <footer><span>Symmetric TSP · direct-edge tours</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="slide-6">
+    <header><p class="eyebrow">Nearest neighbour · mechanism</p><h2>A locally cheap choice can leave a costly last edge</h2></header>
+    <div class="body columns">
+      <div>
+        <ol>
+          <li>Pick a starting city.</li>
+          <li>Go to the closest unvisited city.</li>
+          <li>Repeat, then close the tour.</li>
+        </ol>
+        <p class="small" style="margin-top:23px">One start requires O(n²) distance checks. Different starts can produce different tours.</p>
+      </div>
+      <div class="visual">
+        <p class="tiny">ST70 · all 70 starts evaluated</p>
+        <div class="metric" style="margin-top:15px">796</div>
+        <p class="metric-label">best NN tour cost</p>
+        <p class="small" style="margin-top:20px">Known optimum: <strong>675</strong>; gap: <strong>17.93%</strong>. One late edge cost 78 units.</p>
+      </div>
+      <div class="callout" style="grid-column:1 / -1">The greedy rule cannot see that leaving a remote city until late may be expensive.</div>
+      <p class="source" style="grid-column:1 / -1">Team NN presentation, slide 5: best of all 70 starts; late edge 78 versus 11.37 units average. Rounded TSPLIB objective.</p>
+    </div>
+    <footer><span>Nearest neighbour · construction</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="nn-ring-study">
+    <header><p class="eyebrow">Nearest neighbour · graph study</p><h2>Small layout changes can mislead a greedy tour</h2></header>
+    <div class="body">
+      <div class="columns">
+        <div><p>On a regular ring, the nearest unvisited choices follow the perimeter and yield an optimal cycle.</p><p class="small" style="margin-top:20px">Perturb the layout and the same rule may create shortcuts followed by long jumps.</p></div>
+        <div class="bar-chart" aria-label="Gap above optimum for four layout settings">
+          <div class="bar-row"><span>Ring</span><div class="track"><div class="bar" style="width:0%"></div></div><span class="bar-value">0.00%</span></div>
+          <div class="bar-row"><span>7.5% mix</span><div class="track"><div class="bar" style="width:7.8%"></div></div><span class="bar-value">2.35%</span></div>
+          <div class="bar-row"><span>10% mix</span><div class="track"><div class="bar" style="width:98.6%"></div></div><span class="bar-value">29.59%</span></div>
+          <div class="bar-row"><span>Random</span><div class="track"><div class="bar" style="width:51.7%"></div></div><span class="bar-value">15.50%</span></div>
+        </div>
+      </div>
+      <div class="callout">The 10% mixing condition was harder for NN than the random cloud in this study.</div>
+      <p class="source">Team NN presentation, slide 4: best of 100 starts; one ring and medians over 24 layouts per other level. Recreated from published slide summaries, not raw runs.</p>
+    </div>
+    <footer><span>Individual study · graph geometry and NN quality</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="nn-repair-study">
+    <header><p class="eyebrow">Nearest neighbour · repair study</p><h2>Repair narrows the gap on every tested map</h2></header>
+    <div class="body">
+      <p class="small"><span class="blue">■ Before repair &nbsp;&nbsp; □ After neutral lookahead</span> &nbsp; · &nbsp; gap to optimum, lower is better</p>
+      <svg id="chart-nn-repair" class="diagram" viewBox="0 0 1100 350" role="img" aria-label="Paired bar chart of nearest-neighbour optimality gaps before and after repair for eight TSPLIB instances"></svg>
+      <div class="callout">On St70, city 46 started worse than city 17 (814 vs. 796), but finished better after repair (683 vs. 696).</div>
+      <p class="source">Team NN presentation, slides 7–11 and multi-start appendix. Repair uses relocation and 2-opt; neutral lookahead tests equal-cost moves for further improvements. The chart repairs the shortest of 16 starts.</p>
+    </div>
+    <footer><span>Individual study · reconstructed from reported summaries</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="ga-selection-explained">
+    <header><p class="eyebrow">Genetic algorithm · selection and replacement</p><h2>One generation: choose parents, make children, replace</h2></header>
+    <div class="body">
+      <div class="steps">
+        <div class="step"><span>01 · TOURNAMENT</span><h3>Select a parent</h3><p>Sample K population slots with replacement; the shortest contender wins. Run a second tournament for the other parent.</p></div>
+        <div class="step"><span>02 · OFFSPRING</span><h3>Create one child</h3><p>Apply ordered crossover with probability p<sub>c</sub>; independently swap two positions with probability p<sub>m</sub>.</p></div>
+        <div class="step"><span>03 · GENERATION</span><h3>Keep and replace</h3><p>Copy E elites unchanged, fill the remaining P − E slots with children, then replace the old population.</p></div>
+      </div>
+      <div class="callout">Start from random tours. Repeat for the generation budget and return the shortest tour seen.</div>
+      <p class="source">Registered baseline: ga-tournament-ox-swap-elitist-v1. Mutation probability is per child; all parents come from the old generation. See docs/algorithm-baselines.md.</p>
+    </div>
+    <footer><span>GA · mechanics of a generation</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="ga-crossover-explained">
+    <header><p class="eyebrow">Genetic algorithm · ordered crossover</p><h2>Keep one segment, fill remaining cities without duplicates</h2></header>
+    <div class="body">
+      <div class="columns">
+        <div class="visual">
+          <p class="small"><strong>Parent A:</strong> &nbsp; 0 &nbsp; <span class="blue"><strong>[1 &nbsp; 2]</strong></span> &nbsp; 3 &nbsp; 4</p>
+          <p class="small" style="margin-top:14px"><strong>Parent B:</strong> &nbsp; 4 &nbsp;&nbsp; 3 &nbsp;&nbsp; 0 &nbsp;&nbsp; 2 &nbsp;&nbsp; 1</p>
+          <p class="small" style="margin-top:22px"><strong>Child:</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0 &nbsp; <span class="blue"><strong>[1 &nbsp; 2]</strong></span> &nbsp; 4 &nbsp; 3</p>
+        </div>
+        <div><ol><li>Copy A's positions [1, 3): cities 1 and 2.</li><li>Scan B cyclically from position 3; skip copied cities.</li><li>Fill the remaining slots cyclically: 4, 3, then 0.</li></ol></div>
+      </div>
+      <div class="callout">The child is still a valid permutation. A separate swap mutation can then change two positions.</div>
+      <p class="source">Illustrative worked example, not experimental data. Exact OX convention: docs/algorithm-baselines.md. The campaign uses explicit instance and solver seeds.</p>
+    </div>
+    <footer><span>GA · ordered crossover and mutation</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="ga-parameter-figure">
+    <header><p class="eyebrow">Genetic algorithm · operator study</p><h2>Both operators gave the largest median gains</h2></header>
+    <div class="body">
+      <p class="small">Median reduction from each run's best initial tour after 1,000 generations.</p>
+      <p class="tiny"><span class="rust">■ Uniform strip &nbsp;&nbsp; □ Two clusters</span></p>
+      <svg id="chart-ga" class="diagram" viewBox="0 0 1100 240" role="img" aria-label="Paired bar chart showing GA median improvement for four crossover and mutation settings on uniform strip and two-cluster graphs"></svg>
+      <div class="callout">Crossover helped early; runs with mutation continued to improve between generations 500 and 1,000.</div>
+      <p class="source">Team GA presentation, slides 3–4 and 6; 120 cities; per layout: 3 graphs × 10 seeds; matched 64-tour starting populations. Crossover probability 0.9 and mutation 0.2 when enabled. Redrawn from published summaries, not raw runs or optimality gaps.</p>
+    </div>
+    <footer><span>Individual GA study · reconstructed from reported summaries</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="ga-cluster-study">
+    <header><p class="eyebrow">Genetic algorithm · layout study</p><h2>Crossover helped more as the clusters separated</h2></header>
+    <div class="body">
+      <p class="small">Median reduction in final tour length from adding crossover to mutation.</p>
+      <svg id="chart-ga-clusters" class="diagram" viewBox="0 0 1144 300" role="img" aria-label="Adding crossover reduced median tour length by 31.4%, 53.1% and 65.0% at cluster separations of 3, 10 and 25 units."></svg>
+      <div class="callout">At both 10 and 25 units, crossover avoided a median of 10 crossings. At 3 units, it avoided 8.</div>
+      <p class="source">Team GA presentation, slide 5 and notes. Two clusters of 60 cities; 30 paired runs per separation; crossover probability 0.9, mutation 0.2. These are published summaries for the tested layouts and budget, not the final campaign comparison.</p>
+    </div>
+    <footer><span>Individual GA study · graph geometry</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="slide-13">
+    <header><p class="eyebrow">Simulated annealing · mechanism</p><h2>Accept some uphill moves to escape local minima</h2></header>
+    <div class="body columns">
+      <div>
+        <ol>
+          <li>Start from a random tour at temperature T₀. Save it as the initial best.</li>
+          <li>Propose a 2-opt reversal and score its cost change Δ.</li>
+          <li>Accept Δ ≤ 0. For Δ &gt; 0, accept only if a uniform draw is below e<sup>−Δ/T</sup>.</li>
+          <li>Update the best if improved; cool after every proposal. Return the best at the work limit.</li>
+        </ol>
+      </div>
+      <div class="visual">
+        <svg class="diagram" viewBox="0 0 440 250" role="img" aria-label="Acceptance probability decreases as the cost increase relative to temperature grows">
+          <path d="M55 20 V205 H410" stroke="#536277" stroke-width="2" fill="none"/>
+          <path d="M55 116 H410" stroke="#d7e0e9" stroke-width="2" stroke-dasharray="5 6"/>
+          <path d="M55 27 C84.3 86.3 113.7 117.7 143 139.5 S201.7 172.9 231 180.9 S289.7 193.2 319 196.1 S377.7 200.7 407 201.7" stroke="#207462" stroke-width="4" fill="none"/>
+          <circle cx="143" cy="139.5" r="6" fill="#207462"/>
+          <g fill="#536277" font-size="17"><text x="8" y="30">100%</text><text x="18" y="120">50%</text><text x="52" y="230">0</text><text x="140" y="230">1</text><text x="227" y="230">2</text><text x="314" y="230">3</text><text x="370" y="230">Δ / T</text></g>
+          <text x="154" y="130" fill="#207462" font-size="18">37%</text>
+        </svg>
+        <p class="tiny">Higher temperature makes uphill moves more likely. Cooling uses T ← max(T<sub>min</sub>, αT).</p>
+      </div>
+      <div class="callout" style="grid-column:1 / -1"><strong>Example:</strong> At T = 2, a move costing +3 has a 22.3% chance. A draw of 0.15 accepts it; the saved best tour is unchanged.</div>
+    </div>
+    <footer><span>SA · acceptance and cooling</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="slide-14">
+    <header><p class="eyebrow">Simulated annealing · tour moves</p><h2>A 2-opt proposal changes two boundary edges</h2></header>
+    <div class="body columns">
+      <div class="visual">
+        <svg class="diagram" viewBox="0 0 500 230" role="img" aria-label="Before and after a 2-opt reversal">
+          <g fill="none" stroke-width="5">
+            <path d="M45 40 L185 165 M45 165 L185 40" stroke="#9b4a38" stroke-dasharray="9 6"/>
+            <path d="M45 40 L45 165 M185 40 L185 165" stroke="#536277"/>
+            <path d="M315 40 L455 40 M315 165 L455 165" stroke="#207462"/>
+            <path d="M315 40 L315 165 M455 40 L455 165" stroke="#536277"/>
+          </g>
+          <g fill="#182638"><circle cx="45" cy="40" r="8"/><circle cx="185" cy="40" r="8"/><circle cx="45" cy="165" r="8"/><circle cx="185" cy="165" r="8"/><circle cx="315" cy="40" r="8"/><circle cx="455" cy="40" r="8"/><circle cx="315" cy="165" r="8"/><circle cx="455" cy="165" r="8"/></g>
+          <g fill="#344256" font-size="18"><text x="34" y="24">a</text><text x="187" y="24">c</text><text x="34" y="190">d</text><text x="187" y="190">b</text><text x="304" y="24">a</text><text x="457" y="24">c</text><text x="304" y="190">d</text><text x="457" y="190">b</text></g>
+          <text x="115" y="215" text-anchor="middle" fill="#536277" font-size="19">Before</text><text x="385" y="215" text-anchor="middle" fill="#536277" font-size="19">After</text>
+        </svg>
+      </div>
+      <div>
+        <p>For symmetric distances, reversing the segment preserves its internal edge costs.</p>
+        <p class="formula" style="margin:22px 0">Δ = d(a,c) + d(b,d)<br>− d(a,b) − d(c,d)</p>
+        <p class="small">Scoring uses four distances, O(1); applying an accepted reversal still takes work proportional to the segment length.</p>
+      </div>
+      <p class="source" style="grid-column:1 / -1">The code keeps an incremental cost, checks it periodically and before saving a potential new best, and avoids reversing rejected moves.</p>
+    </div>
+    <footer><span>SA · efficient local moves</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="slide-16">
+    <header><p class="eyebrow">Simulated annealing · tuning</p><h2>The best starting temperature varied by instance</h2></header>
+    <div class="body">
+      <p class="small">Median gap to the known optimum; lower is better. Temperature axis is logarithmic.</p>
+      <svg id="chart-sa-temperature" class="diagram" viewBox="0 0 1144 300" role="img" aria-label="Median SA gap by initial temperature for Eil51, Berlin52 and St70. The best median occurred at temperature 100 for Eil51 and at 1 for Berlin52 and St70."></svg>
+      <div class="callout">A hotter start improved the median on Eil51 but worsened it on Berlin52 and St70.</div>
+      <p class="source">Aion rounded TSPLIB, 64 chains × 20,000 proposals per batch. Per point: three cooling factors × two solver seeds × two attempts.</p>
+    </div>
+    <footer><span>SA · parameter sensitivity</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="sa-parallel">
+    <header><p class="eyebrow">Simulated annealing · parallel implementation</p><h2>Keep each chain sequential; parallelize across chains</h2></header>
+    <div class="body">
+      <div class="steps sa-steps">
+        <div class="step"><span>01 · CPU</span><h3>Run chains on threads</h3><p>Numba releases Python’s GIL; threads share read-only distance data. The scaling pilot pins processes to cores and uses up to eight solver threads per process.</p></div>
+        <div class="step"><span>02 · CUDA</span><h3>One thread or warp per chain</h3><p>State stays on the GPU. In warp mode, lane 0 decides on each move; 32 lanes share reversals and full-tour edge checks. Lane 0 sums the edges in tour order.</p></div>
+        <div class="step"><span>03 · MULTI-GPU</span><h3>Split the same chain list</h3><p>Each GPU worker receives a slice, without exchanging tours. The host restores chain order, validates returned tours and selects the shortest.</p></div>
+      </div>
+      <div class="callout">With the same 512 chains and proposal count, Aion wall time fell from <strong>1,578 s on one core to 26 s on 64</strong>.</div>
+      <p class="source">Each chain owns its tour, temperature and random stream. Ordered results matched across worker counts within each backend. See the final slide for speedup and efficiency.</p>
+    </div>
+    <footer><span>SA · fixed workload · independent chains</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide sa-study" id="slide-20">
+    <header><p class="eyebrow">Parallel execution · GPU</p><h2>Faster kernels do not remove every bottleneck</h2></header>
+    <div class="body columns">
+      <div>
+        <table>
+          <thead><tr><th>Median phase time</th><th class="num">1 lane</th><th class="num">32 lanes</th></tr></thead>
+          <tbody><tr><td>Kernel wall</td><td class="num">2.645 s</td><td class="num">0.287 s</td></tr><tr><td>CPU validation</td><td class="num">6.796 s</td><td class="num">6.696 s</td></tr><tr><td>End-to-end</td><td class="num">9.551 s</td><td class="num">7.111 s</td></tr></tbody>
+        </table>
+      </div>
+      <div><div class="metric">9.22×</div><p class="metric-label">kernel speedup</p><div class="metric" style="margin-top:24px">1.34×</div><p class="metric-label">end-to-end speedup</p></div>
+      <div class="callout" style="grid-column:1 / -1">The host still validates every tour, so kernel improvements alone overstate the batch-level gain.</div>
+      <p class="source" style="grid-column:1 / -1">Iris job 6522688; 1,024 cities, 4,096 chains × 2,048 proposals. Phase medians reported separately; ordered results matched between lane layouts.</p>
+    </div>
+    <footer><span>One V100 · one versus 32 lanes per chain</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="comparison-protocol">
+    <header><p class="eyebrow">Final comparison · Jose's campaign only</p><h2>Same instances; different search budgets</h2></header>
+    <div class="body">
+      <div class="cards">
+        <div class="card"><h3>NN</h3><p>Up to 64 fixed starting cities; return the shortest constructed tour.</p></div>
+        <div class="card"><h3>GA</h3><p>Population 128, 80 generations. Nine operator settings × two solver seeds.</p></div>
+        <div class="card"><h3>SA</h3><p>64 independent chains × 20,000 proposals. Nine cooling settings × two solver seeds.</p></div>
+      </div>
+      <div class="callout">All three use the same instance and objective, one requested Aion CPU, dense mode and attempt 0. <strong>Work and elapsed time are not equal.</strong></div>
+      <p class="source">Rounded distances for TSPLIB; unrounded for synthetic layouts. NN is one deterministic batch per instance; GA and SA summarize 18 batches per instance. Timing is wall time to complete a batch, excluding scheduler wait.</p>
+    </div>
+    <footer><span>Final comparison · one dataset, explicit boundaries</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="comparison-known-optima">
+    <header><p class="eyebrow">Final comparison · distance from the optimum</p><h2>SA came closest to the three known optima</h2></header>
+    <div class="body">
+      <div class="chart-legend"><span class="nn"><b>●</b>NN</span><span class="ga"><b>■</b>GA</span><span class="sa"><b>▲</b>SA</span><span>Filled: median or sole batch</span><span>Open + dashed: best recorded batch</span></div>
+      <svg id="chart-optimal-gap" class="diagram" viewBox="0 0 1144 312" role="img" aria-label="Optimality gaps for NN, GA and SA on Eil51, Berlin52 and St70. Open markers show the lowest recorded gap; filled markers show medians or the single NN batch."></svg>
+      <div class="callout">SA had the smallest median gap on all three problems and reached the Berlin52 optimum in its best batch.</div>
+      <p class="source">Jose's Aion rounded-TSPLIB runs, attempt 0. Gap = 100 × (tour − optimum) / optimum. GA and SA summarize 18 batches each per problem; NN has one. Each batch returns its best tour; work differs by algorithm.</p>
+    </div>
+    <footer><span>Final comparison · known optima · rounded TSPLIB</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="comparison-known-times">
+    <header><p class="eyebrow">Final comparison · batch completion time</p><h2>How long did each complete batch take?</h2></header>
+    <div class="body">
+      <div class="chart-legend"><span class="nn"><b>●</b>NN</span><span class="ga"><b>■</b>GA</span><span class="sa"><b>▲</b>SA</span><span>Median or sole batch · lower is faster</span></div>
+      <svg id="chart-tsplib-time" class="diagram" viewBox="0 0 1144 312" role="img" aria-label="Full batch wall times on Eil51, Berlin52 and St70 for NN, GA and SA."></svg>
+      <div class="callout">NN finished in 2.62–2.77 s, SA in 7.06–7.15 s, and GA in 8.36–8.53 s on these three instances.</div>
+      <p class="source">Same Aion rows as the gap plot. Wall time includes startup, setup and writing results; it excludes scheduler queue wait. These are batch completion times, not times to the best tour. A median time and median gap need not come from the same batch.</p>
+    </div>
+    <footer><span>Final comparison · completed wrapper wall time</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="comparison-layout-times">
+    <header><p class="eyebrow">Final comparison · city count and layout</p><h2>Batch completion time changes with problem size</h2></header>
+    <div class="body">
+      <div class="chart-legend"><span class="nn"><b>●</b>NN</span><span class="ga"><b>■</b>GA</span><span class="sa"><b>▲</b>SA</span><span>Median batch wall time · both axes logarithmic</span></div>
+      <svg id="chart-size-time" class="diagram" viewBox="0 0 1144 300" role="img" aria-label="Three panels plot NN, GA and SA median completion time by city count for uniform, loose-cluster and circular layouts."></svg>
+      <div class="callout">At 4,096 cities: GA took about 10.5 s, NN about 19 s, and SA 47–48 s. These batches perform different amounts of work.</div>
+      <p class="source">Jose's Aion synthetic campaign: unrounded dense distances, one requested CPU, attempt 0. Per size and layout: two instances, NN n=2, GA and SA n=36 each. Startup matters at small sizes. Lines connect measured sizes.</p>
+    </div>
+    <footer><span>Final comparison · layout, size and whole-batch time</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="comparison-layout-quality">
+    <header><p class="eyebrow">Final comparison · graph layout and quality</p><h2>How close to the best tour we actually observed?</h2></header>
+    <div class="body">
+      <div class="chart-legend"><span class="nn"><b>●</b>NN</span><span class="ga"><b>■</b>GA</span><span class="sa"><b>▲</b>SA</span><span>64 cities · median excess · log scale of cost ratio</span></div>
+      <svg id="chart-quality-64" class="diagram" viewBox="0 0 1144 345" role="img" aria-label="For six 64-city layouts, the median percentage excess of each algorithm over the shortest tour observed on the same instance."></svg>
+      <div class="callout">SA stayed within 1.85% of the best observed tour across these layout medians. On circle instances, NN and SA both had 0.00% median excess.</div>
+      <p class="source">Jose's Aion data: reference = shortest tour among these batches for each instance. Two instances per layout; NN n=2, GA and SA n=36 each. The reference is not a proven optimum. The scale uses log(tour / reference) and labels percentage excess.</p>
+    </div>
+    <footer><span>Final comparison · best observed, not an optimality gap</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="comparison-large-quality">
+    <header><p class="eyebrow">Final comparison · larger problems</p><h2>The same fixed budgets behave differently at 1,024 cities</h2></header>
+    <div class="body">
+      <div class="chart-legend"><span class="nn"><b>●</b>NN</span><span class="ga"><b>■</b>GA</span><span class="sa"><b>▲</b>SA</span><span>1,024 cities · median excess · log scale of cost ratio</span></div>
+      <svg id="chart-quality-1024" class="diagram" viewBox="0 0 1144 312" role="img" aria-label="Median percentage excess of NN, GA and SA over the shortest observed tour for three 1,024-city layouts. The scale differs from the 64-city chart."></svg>
+      <div class="callout">NN supplied the shortest observed tour on all six instances. The gap to the true optimum is unknown.</div>
+      <p class="source">Same Aion protocol and per-instance reference as the 64-city plot, with a wider axis. Two instances per layout; NN n=2, GA and SA n=36 each. Different GA/SA search budgets may change the result.</p>
+    </div>
+    <footer><span>Final comparison · large instances · unequal fixed budgets</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="sparse-comparison-figure">
+    <header><p class="eyebrow">Final comparison · graph density</p><h2>At the same density, edge placement changes feasibility</h2></header>
+    <div class="body">
+      <div class="chart-legend"><span class="nn"><b>●</b>NN</span><span class="ga"><b>■</b>GA</span><span class="sa"><b>▲</b>SA</span><span>Share of outcomes with a valid direct-edge tour</span></div>
+      <svg id="chart-sparse" class="diagram" viewBox="0 0 1144 300" role="img" aria-label="Two panels show the fraction of feasible outcomes versus edge density for NN, GA and SA on uniform and localized extra-edge graphs."></svg>
+      <div class="callout">At 50% density, localized edges lowered feasibility for all three variants. At 30% localized density, none found a tour.</div>
+      <p class="source">64 cities with planted tours; only existing direct edges are allowed. NN: 256 starts per cell; GA/SA: 4,608 outcomes including repeats. GA: 40 generations / population 32; SA: 500 proposals. Unequal search budgets.</p>
+    </div>
+    <footer><span>Final comparison · direct-edge feasibility</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="slide-22">
+    <header><p class="eyebrow">What can we conclude?</p><h2>Choose the search for the graph and the budget</h2></header>
+    <div class="body">
+      <div class="cards">
+        <div class="card"><h3>Nearest neighbour</h3><p>Fastest on the three TSPLIB cases. At 1,024 cities it also found the shortest observed tours in the three layouts shown.</p></div>
+        <div class="card"><h3>Genetic algorithm</h3><p>The teammate study shows why crossover and mutation matter. At the campaign’s 80-generation budget, GA left larger gaps.</p></div>
+        <div class="card"><h3>Simulated annealing</h3><p>Closest to the known optimum on the three TSPLIB cases. Independent chains scale; host validation still limits the GPU speedup.</p></div>
+      </div>
+      <div class="callout">Judge a method by the time and quality it delivers on the target graph. These batches used different search budgets.</div>
+    </div>
+    <footer><span>Graph structure · search behaviour · resources</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="slide-26">
+    <header><p class="eyebrow">Backup · final results snapshot</p><h2>What the submitted results cover</h2></header>
+    <div class="body">
+      <table>
+        <thead><tr><th>Platform</th><th>Completed at the cutoff</th></tr></thead>
+        <tbody>
+          <tr><td>Local WSL</td><td>87,855 / 89,280 synthetic CPU cases; all 4,320 synthetic GPU cases</td></tr>
+          <tr><td>Aion</td><td>35,520 synthetic CPU cases, 1,776 TSPLIB cases and 14,208 sparse cases; also 12 exact references and 192 disconnected controls</td></tr>
+          <tr><td>Iris</td><td>2,078 / 6,480 held-out GPU cases; separate completed scaling and kernel experiments</td></tr>
+        </tbody>
+      </table>
+      <p class="source"><a href="../benchmarks/final-2026-12-14/README.md">Frozen results and coverage</a> · 14 Dec 2026, 11:57 UTC. The archive retains retries, failures and unfinished cases.</p>
+    </div>
+    <footer><span>Final results at the snapshot cutoff</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="slide-27">
+    <header><p class="eyebrow">Backup · sources</p><h2>Where each result comes from</h2></header>
+    <div class="body">
+      <table class="compact">
+        <thead><tr><th>Study</th><th>Presentation and evidence</th></tr></thead>
+        <tbody>
+          <tr><td>Individual NN / GA</td><td><a href="https://github.com/itwasneo/computational-methods-project/pull/166">NN presentation · PR 166</a> · <a href="https://github.com/itwasneo/computational-methods-project/pull/165">GA presentation · PR 165</a></td></tr>
+          <tr><td>SA mechanics</td><td><a href="../docs/algorithm-baselines.md">Algorithm baseline</a> · <a href="../src/tsp_hpc/solvers/sa/parallel.py">CPU</a> · <a href="../src/tsp_hpc/solvers/sa/cuda.py">CUDA</a></td></tr>
+          <tr><td>SA performance</td><td><a href="../benchmarks/2026-12-13/README.md">Kernel and batch experiments</a> · <a href="../benchmarks/2026-12-13-long/README.md">fixed-work scaling records</a></td></tr>
+          <tr><td>Final comparisons and coverage</td><td><a href="../benchmarks/final-2026-12-14/README.md">Final local, Aion and Iris results</a></td></tr>
+        </tbody>
+      </table>
+      <p class="source">NN and GA study figures were redrawn from published summaries. Cross-algorithm plots use only Jose's Aion campaign data.</p>
+    </div>
+    <footer><span>Deck compiled 2026-12-14 · presentation is self-contained for offline viewing</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="sa-scaling">
+    <header><p class="eyebrow">Backup · SA fixed-work scaling</p><h2>Speedup and parallel efficiency</h2></header>
+    <div class="body">
+      <div class="chart-legend"><span class="sa"><b>▲</b>Measured SA</span><span>– – Ideal</span><span>Speedup = T₁ / Tₚ</span><span>Efficiency = speedup / p</span></div>
+      <svg id="chart-sa-scaling" class="diagram" viewBox="0 0 1144 350" role="img" aria-label="SA speedup and parallel efficiency on Aion CPU cores and Iris V100 GPUs, each relative to one resource of its own kind, with dashed ideal guides."></svg>
+      <div class="callout">At 64 Aion cores: <strong>60.6×, 94.7%</strong>. At four active V100s: <strong>1.74×, 43.4%</strong>.</div>
+      <p class="source">4,096 cities; 512 chains × 524,288 proposals; three warmed repeats. Each platform has its own one-resource baseline. Iris used one four-GPU allocation for all configurations. Efficiency is relative scaling, not device utilization.</p>
+    </div>
+    <footer><span>Fixed-work batch wall time · measured against ideal scaling</span><span class="page"></span></footer>
+  </section>
+</main>
+<div class="controls" aria-label="Presentation controls">
+  <button type="button" id="previous" aria-label="Previous slide">← Previous</button>
+  <span id="counter" aria-live="polite"></span>
+  <button type="button" id="next" aria-label="Next slide">Next →</button>
+  <span class="hint">← / → · Page Up / Down · Home / End · F fullscreen</span>
+</div>
+<noscript><p>JavaScript is disabled: scroll to view all slides.</p></noscript>
+<script id="figure-data" type="application/json">
+{
+  "provenance": {
+    "peer_nn": "Team NN presentation PR 166, merged commit 34db275, slide 10. Values transcribed from the published figure; raw trials not provided.",
+    "peer_ga": "Team GA presentation PR 165, head 1bcf90f, slide 6. Values transcribed from the published table; raw trials not provided.",
+    "aion_csv_sha256": "d782bdd3ffb72dcbac7d3b25f63427283ebba39cdecb22510b049a46e8f57568",
+    "aion_selection": "Final comparison only: rounded_tsplib and synthetic_cpu, NN/GA/SA, dense, one requested CPU, completed, attempt 0. Synthetic quality reference: shortest tour in the selected runs of each instance. Sparse: 64 cities, one requested CPU, completed, 30/50/75% density; totals include parameter settings and repeated attempts."
+  },
+  "peer_nn_repair": [
+    {"label":"eil51","values":[13.85,1.88]},
+    {"label":"berlin52","values":[8.47,0.00]},
+    {"label":"st70","values":[17.93,3.11]},
+    {"label":"kroA100","values":[19.94,0.00]},
+    {"label":"ch150","values":[9.21,0.87]},
+    {"label":"a280","values":[15.39,2.40]},
+    {"label":"pcb442","values":[17.96,4.09]},
+    {"label":"pr1002","values":[21.28,3.50]}
+  ],
+  "peer_ga_operators": [
+    {"label":"Both operators","values":[82.3,89.6]},
+    {"label":"Mutation only","values":[71.6,74.0]},
+    {"label":"Crossover only","values":[70.6,87.6]},
+    {"label":"Neither","values":[0.0,0.0]}
+  ],
+  "peer_ga_separation": [{"label":"Two clusters · mutation fixed at 20%","ga":[31.4,53.1,65.0]}],
+  "sa_temperature": [
+    {"label":"Eil51","sa":[1.88,1.76,1.64]},
+    {"label":"Berlin52","sa":[1.49,1.57,2.05]},
+    {"label":"St70","sa":[1.11,1.56,2.15]}
+  ],
+  "comparison_tsplib": [
+    {"label":"Eil51","family":"tsplib-eil51","cities":51,"optimum":426,"nn":{"gap":13.1455,"seconds":2.6765},"ga":{"gap":65.4930,"best":46.9484,"seconds":8.3585},"sa":{"gap":1.6432,"best":0.2347,"seconds":7.0552}},
+    {"label":"Berlin52","family":"tsplib-berlin52","cities":52,"optimum":7542,"nn":{"gap":8.4726,"seconds":2.7740},"ga":{"gap":66.6004,"best":41.8589,"seconds":8.5328},"sa":{"gap":1.5115,"best":0.0,"seconds":7.1099}},
+    {"label":"St70","family":"tsplib-st70","cities":70,"optimum":675,"nn":{"gap":17.9259,"seconds":2.6201},"ga":{"gap":138.0,"best":116.8889,"seconds":8.4113},"sa":{"gap":1.5556,"best":0.1481,"seconds":7.1512}}
+  ],
+  "comparison_layout_times": [
+    {"label":"Uniform","family":"uniform","nn":[2.5957,2.9232,2.6950,3.8027,18.9994],"ga":[8.4342,8.4370,8.5335,8.8835,10.5192],"sa":[7.0304,7.0816,7.5310,11.8422,47.4895]},
+    {"label":"Loose cluster","family":"cluster-loose","nn":[2.6716,2.6968,2.7991,3.6731,18.9226],"ga":[8.5875,8.4364,8.4409,8.8311,10.4835],"sa":[7.2914,7.2572,7.4823,11.7838,48.3031]},
+    {"label":"Circle","family":"circle","nn":[2.6960,2.6704,2.7507,3.6711,18.9458],"ga":[8.3547,8.4312,8.5064,8.8313,10.4837],"sa":[7.0580,7.0778,7.5790,12.0094,47.7581]}
+  ],
+  "comparison_layout_quality": [
+    {"label":"Uniform","family":"uniform","nn":11.4890,"ga":118.4379,"sa":1.8456},
+    {"label":"Tight cluster","family":"cluster-tight","nn":7.4104,"ga":106.4745,"sa":0.4840},
+    {"label":"Loose cluster","family":"cluster-loose","nn":10.3834,"ga":109.5298,"sa":1.2861},
+    {"label":"Grid","family":"grid","nn":16.8352,"ga":88.4699,"sa":1.3276},
+    {"label":"Circle","family":"circle","nn":0.0,"ga":371.3561,"sa":0.0},
+    {"label":"Outliers","family":"outliers","nn":4.1212,"ga":25.5076,"sa":0.4287}
+  ],
+  "comparison_large_quality": [
+    {"label":"Uniform","family":"uniform","nn":0.0,"ga":1375.3300,"sa":403.7602},
+    {"label":"Loose cluster","family":"cluster-loose","nn":0.0,"ga":1179.4102,"sa":347.4872},
+    {"label":"Circle","family":"circle","nn":0.0,"ga":5707.5288,"sa":1246.9181}
+  ],
+  "comparison_sparse": [
+    {"label":"Uniform extra edges","topology":"uniform","nn":[4,82,186],"ga":[0,46,4442],"sa":[2,2582,4590]},
+    {"label":"Localized extra edges","topology":"localized","nn":[0,60,112],"ga":[0,10,4124],"sa":[0,948,4490]}
+  ],
+  "sa_scaling": [
+    {"label":"Aion CPU cores","resources":[1,8,16,32,64],"seconds":[1577.879,195.730,97.836,49.346,26.038]},
+    {"label":"Iris V100 GPUs","resources":[1,2,4],"seconds":[17.445,12.828,10.050]}
+  ]
+}
+</script>
+<script>
+  (() => {
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const prev = document.getElementById('previous');
+    const next = document.getElementById('next');
+    const counter = document.getElementById('counter');
+    const figures = JSON.parse(document.getElementById('figure-data').textContent);
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const algorithms = [
+      {key:'nn', label:'NN', color:'#245488', shape:'circle'},
+      {key:'ga', label:'GA', color:'#a24b28', shape:'square'},
+      {key:'sa', label:'SA', color:'#207462', shape:'triangle'}
+    ];
+    const number = new Intl.NumberFormat('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const integer = new Intl.NumberFormat('en-US');
+    function element(parent, tag, attrs, text) {
+      const node = document.createElementNS(svgNS, tag);
+      Object.entries(attrs).forEach(([name, value]) => node.setAttribute(name, String(value)));
+      if (text !== undefined) node.textContent = text;
+      parent.appendChild(node);
+      return node;
+    }
+    function studyBars(id, rows, maximum, ticks, height, decimals, color) {
+      const svg = document.getElementById(id);
+      const left = 205, width = 760, top = 27, bottom = height - 31;
+      const rowHeight = (bottom - top) / rows.length;
+      const barHeight = Math.min(15, (rowHeight - 5) / 2);
+      const fontSize = rows.length > 6 ? 16 : 18;
+      ticks.forEach(tick => {
+        const x = left + width * tick / maximum;
+        element(svg, 'line', {x1:x, y1:top - 4, x2:x, y2:bottom, stroke:'#d7e0e9', 'stroke-width':1});
+        element(svg, 'text', {x, y:height - 7, fill:'#536277', 'font-size':15, 'text-anchor':'middle'}, `${tick}%`);
+      });
+      rows.forEach((row, i) => {
+        const y = top + rowHeight * i;
+        element(svg, 'text', {x:left - 14, y:y + rowHeight / 2 + 5, fill:'#182638', 'font-size':fontSize, 'font-weight':700, 'text-anchor':'end'}, row.label);
+        row.values.forEach((value, j) => {
+          const barY = y + (rowHeight - 2 * barHeight - 3) / 2 + j * (barHeight + 3);
+          const barWidth = width * value / maximum;
+          if (barWidth > 0) element(svg, 'rect', {x:left, y:barY, width:barWidth, height:barHeight, fill:j === 0 ? color : 'white', stroke:color, 'stroke-width':1.5});
+          element(svg, 'text', {x:left + barWidth + 7, y:barY + barHeight - 1, fill:color, 'font-size':fontSize - 1, 'font-weight':700}, `${value.toFixed(decimals)}%`);
+        });
+      });
+    }
+    function label(svg, x, y, value, attrs = {}) {
+      return element(svg, 'text', {x, y, fill:'#536277', 'font-size':16, ...attrs}, value);
+    }
+    function marker(svg, x, y, algorithm, description, open = false) {
+      const style = {fill:open ? 'white' : algorithm.color, stroke:algorithm.color, 'stroke-width':2};
+      const shapes = {
+        circle:['circle', {cx:x, cy:y, r:5.4}],
+        square:['rect', {x:x-5, y:y-5, width:10, height:10}],
+        triangle:['polygon', {points:`${x},${y-6} ${x-6},${y+5} ${x+6},${y+5}`}]
+      };
+      const [tag, geometry] = shapes[algorithm.shape];
+      const node = element(svg, tag, {...geometry, ...style});
+      element(node, 'title', {}, description);
+    }
+    function comparisonDots(id, rows, {ticks, unit, axis, metric, optimum = false, logRatio = false}) {
+      const svg = document.getElementById(id);
+      const height = svg.viewBox.baseVal.height;
+      const left = 185, right = 1010, top = 7, bottom = height - 50;
+      const rowHeight = (bottom - top) / rows.length;
+      const transform = logRatio ? value => Math.log2(1 + value / 100) : value => value;
+      const x = value => left + (right-left) * transform(value) / transform(ticks.at(-1));
+      const tickUnit = unit === '%' ? '%' : '';
+      rows.forEach((row, i) => {
+        if (i % 2 === 0) element(svg, 'rect', {x:0, y:top + i*rowHeight, width:1144, height:rowHeight, fill:'#f2f5f8'});
+      });
+      ticks.forEach(tick => {
+        const reference = tick === 0 && unit === '%';
+        element(svg, 'line', {x1:x(tick), x2:x(tick), y1:top, y2:bottom, stroke:reference ? '#536277' : '#d7e0e9', 'stroke-width':reference ? 2 : 1, 'stroke-dasharray':reference ? '2 4' : 'none'});
+        label(svg, x(tick), bottom + 21, `${integer.format(tick)}${tickUnit}`, {'text-anchor':'middle'});
+      });
+      label(svg, (left+right)/2, height - 5, axis, {'text-anchor':'middle'});
+      rows.forEach((row, i) => {
+        const center = top + (i + 0.5) * rowHeight;
+        label(svg, left - 17, center + (optimum ? -2 : 5), row.label, {'text-anchor':'end', 'font-size':20, 'font-weight':700, fill:'#182638'});
+        if (optimum) label(svg, left - 17, center + 19, `Optimum ${integer.format(row.optimum)}`, {'text-anchor':'end', 'font-size':14});
+        algorithms.forEach((algorithm, j) => {
+          const result = row[algorithm.key];
+          const value = metric ? result[metric] : result;
+          const y = center + (j-1) * Math.min(24, rowHeight / 3.3);
+          const display = `${number.format(value)}${unit}`;
+          if (optimum && result.best !== undefined) {
+            const bestY = y - 6, medianY = y + 3;
+            const best = `${number.format(result.best)}%`;
+            element(svg, 'line', {x1:x(result.best), y1:bestY, x2:x(value), y2:medianY, stroke:algorithm.color, 'stroke-width':1.7, 'stroke-dasharray':'5 3'});
+            marker(svg, x(result.best), bestY, algorithm, `${row.label}, ${algorithm.label} best batch: ${best}`, true);
+            marker(svg, x(value), medianY, algorithm, `${row.label}, ${algorithm.label} median gap: ${display}`);
+            label(svg, x(result.best) + 10, bestY - 5, best, {'font-size':14, fill:algorithm.color});
+            label(svg, x(value) + 10, medianY + 9, display, {'font-size':16, 'font-weight':700, fill:algorithm.color});
+          } else {
+            marker(svg, x(value), y, algorithm, `${row.label}, ${algorithm.label}: ${display}`);
+            label(svg, x(value)+10, y+5, display, {'font-size':16, 'font-weight':700, fill:algorithm.color});
+          }
+        });
+      });
+    }
+    function linePanels(id, panels, {xValues, yTicks, xAxis, xUnit, yUnit, logX = false, logY = false, denominators, series = algorithms, decimals}) {
+      const svg = document.getElementById(id);
+      const top = 34, bottom = 243, first = 58, stride = 1104 / panels.length;
+      const transformX = logX ? Math.log2 : value => value;
+      const transformY = logY ? Math.log2 : value => value;
+      const yMin = transformY(yTicks[0]), yMax = transformY(yTicks.at(-1));
+      const y = value => bottom - (transformY(value) - yMin) / (yMax - yMin) * (bottom - top);
+      panels.forEach((panel, i) => {
+        const left = first + stride * i, width = stride - 54;
+        const xMin = transformX(xValues[0]), xMax = transformX(xValues.at(-1));
+        const x = value => left + (transformX(value) - xMin) / (xMax - xMin) * width;
+        label(svg, left + width/2, 19, panel.label, {'text-anchor':'middle', fill:'#182638', 'font-size':20, 'font-weight':700});
+        yTicks.forEach(tick => {
+          element(svg, 'line', {x1:left, x2:left+width, y1:y(tick), y2:y(tick), stroke:'#d7e0e9'});
+          if (i === 0) label(svg, left - 11, y(tick)+5, `${tick}${yUnit}`, {'text-anchor':'end', 'font-size':15});
+        });
+        xValues.forEach(value => label(svg, x(value), bottom+23, `${integer.format(value)}${xUnit}`, {'text-anchor':'middle', 'font-size':15}));
+        series.forEach(algorithm => {
+          const values = panel[algorithm.key].map(value => denominators ? 100*value/denominators[algorithm.key] : value);
+          const points = values.map((value, j) => [x(xValues[j]), y(value)]);
+          element(svg, 'polyline', {points:points.map(point => point.join(',')).join(' '), stroke:algorithm.color, 'stroke-width':2.8, fill:'none'});
+          points.forEach(([px, py], j) => {
+            const context = `${panel.label}, ${integer.format(xValues[j])}${xUnit}`;
+            marker(svg, px, py, algorithm, `${context}, ${algorithm.label}: ${number.format(values[j])}${yUnit}`);
+            if (decimals !== undefined) {
+              const anchor = j === 0 ? 'start' : j === points.length - 1 ? 'end' : 'middle';
+              label(svg, px, py - 17, `${values[j].toFixed(decimals)}${yUnit}`, {'font-size':16, 'text-anchor':anchor, 'font-weight':700, fill:algorithm.color});
+            }
+          });
+        });
+      });
+      label(svg, 572, 294, xAxis, {'text-anchor':'middle'});
+    }
+    function scalingPlots() {
+      const svg = document.getElementById('chart-sa-scaling');
+      const sa = algorithms[2];
+      figures.sa_scaling.forEach(({label: platform, resources, seconds}, column) => {
+        const left = 64 + column * 569, right = left + 482;
+        const maxResources = resources.at(-1);
+        const x = p => left + (p - 1) / (maxResources - 1) * (right - left);
+        const speedups = seconds.map(t => seconds[0] / t);
+        label(svg, (left + right) / 2, 20, platform, {'text-anchor':'middle', fill:'#182638', 'font-size':20, 'font-weight':700});
+        for (const [row, efficiency] of [false, true].entries()) {
+          const top = 36 + row * 159, bottom = top + 110;
+          const ticks = efficiency ? [0, 25, 50, 75, 100] : [0, maxResources / 4, maxResources / 2, maxResources * 3 / 4, maxResources];
+          const max = efficiency ? 110 : maxResources;
+          const y = value => bottom - value / max * (bottom - top);
+          const unit = efficiency ? '%' : '×';
+          ticks.forEach(tick => {
+            element(svg, 'line', {x1:left, x2:right, y1:y(tick), y2:y(tick), stroke:'#d7e0e9'});
+            label(svg, left - 11, y(tick) + 5, `${tick}${unit}`, {'text-anchor':'end', 'font-size':14});
+          });
+          element(svg, 'line', {x1:left, x2:right, y1:y(efficiency ? 100 : 1), y2:y(efficiency ? 100 : maxResources), stroke:'#536277', 'stroke-width':1.8, 'stroke-dasharray':'6 5'});
+          const values = efficiency ? speedups.map((s, i) => 100 * s / resources[i]) : speedups;
+          element(svg, 'polyline', {points:values.map((v, i) => `${x(resources[i])},${y(v)}`).join(' '), stroke:sa.color, 'stroke-width':2.8, fill:'none'});
+          values.forEach((value, i) => {
+            const p = resources[i], px = x(p), py = y(value);
+            marker(svg, px, py, sa, `${platform}, ${p}: ${number.format(value)}${unit}`);
+            label(svg, px, bottom + 21, String(p), {'text-anchor':'middle', 'font-size':15});
+          });
+        }
+      });
+    }
+    studyBars('chart-nn-repair', figures.peer_nn_repair, 25, [0,5,10,15,20,25], 350, 2, algorithms[0].color);
+    studyBars('chart-ga', figures.peer_ga_operators, 100, [0,20,40,60,80,100], 240, 1, algorithms[1].color);
+    linePanels('chart-ga-clusters', figures.peer_ga_separation, {xValues:[3,10,25], yTicks:[0,25,50,75], xAxis:'Distance between cluster centres (units)', xUnit:'', yUnit:'%', series:[algorithms[1]], decimals:1});
+    linePanels('chart-sa-temperature', figures.sa_temperature, {xValues:[1,10,100], yTicks:[1,1.5,2,2.5], xAxis:'Initial temperature', xUnit:'', yUnit:'%', logX:true, series:[algorithms[2]], decimals:2});
+    comparisonDots('chart-optimal-gap', figures.comparison_tsplib, {ticks:[0,25,50,75,100,125,150], unit:'%', axis:'Gap to known optimum', metric:'gap', optimum:true});
+    comparisonDots('chart-tsplib-time', figures.comparison_tsplib, {ticks:[0,2,4,6,8,10], unit:' s', axis:'Batch wall time (seconds)', metric:'seconds'});
+    linePanels('chart-size-time', figures.comparison_layout_times, {xValues:[8,64,256,1024,4096], yTicks:[2,4,8,16,32,64], xAxis:'Number of cities', xUnit:'', yUnit:' s', logX:true, logY:true});
+    comparisonDots('chart-quality-64', figures.comparison_layout_quality, {ticks:[0,25,50,100,200,400], unit:'%', axis:'Excess over shortest observed tour · dotted line marks that tour', logRatio:true});
+    comparisonDots('chart-quality-1024', figures.comparison_large_quality, {ticks:[0,100,300,700,1500,3100,6300], unit:'%', axis:'Excess over shortest observed tour · dotted line marks that tour', logRatio:true});
+    linePanels('chart-sparse', figures.comparison_sparse, {xValues:[30,50,75], yTicks:[0,25,50,75,100], xAxis:'Edge density', xUnit:'%', yUnit:'%', denominators:{nn:256, ga:4608, sa:4608}});
+    scalingPlots();
+    let current = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1).replace('slide-', ''), 10) || 1) - 1));
+    document.documentElement.classList.add('js');
+    slides.forEach((slide, i) => {
+      slide.id = `slide-${i + 1}`;
+      slide.querySelector('.page').textContent = `${i + 1} / ${slides.length}`;
+    });
+    function scale() {
+      const availableHeight = Math.max(1, window.innerHeight - 48);
+      document.documentElement.style.setProperty('--scale', Math.min(window.innerWidth / 1280, availableHeight / 720));
+    }
+    function show(i) {
+      current = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((slide, index) => {
+        slide.classList.toggle('active', index === current);
+        slide.setAttribute('aria-hidden', index === current ? 'false' : 'true');
+      });
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      prev.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      history.replaceState(null, '', `#slide-${current + 1}`);
+    }
+    prev.addEventListener('click', () => show(current - 1));
+    next.addEventListener('click', () => show(current + 1));
+    document.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('a') || (event.key === ' ' && event.target.closest('button'))) return;
+      if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+      else if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+      else if (event.key === 'Home') { event.preventDefault(); show(0); }
+      else if (event.key === 'End') { event.preventDefault(); show(slides.length - 1); }
+      else if (event.key.toLowerCase() === 'f') {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen().catch(() => {});
+      }
+    });
+    window.addEventListener('resize', scale);
+    scale();
+    show(current);
+  })();
+</script>
+</body>
+</html>
