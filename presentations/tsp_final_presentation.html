@@ -93,19 +93,31 @@
     html.js .slide { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%) scale(var(--scale)); display: none; }
     html.js .slide.active { display: flex; }
     html.js .controls { position: fixed; inset: auto 0 0; height: 48px; display: flex; align-items: center; justify-content: center; gap: 18px; background: #e5e9ee; color: var(--muted); font-size: 14px; }
-    button { font: inherit; padding: 5px 12px; border: 1px solid #b4c1cf; border-radius: 3px; background: white; color: var(--ink); cursor: pointer; }
+    button, .notes-link { font: inherit; padding: 5px 12px; border: 1px solid #b4c1cf; border-radius: 3px; background: white; color: var(--ink); cursor: pointer; }
+    .notes-link { text-decoration: none; }
     button:disabled { opacity: .45; cursor: default; }
-    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button:focus-visible, .notes-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     #counter { min-width: 56px; text-align: center; }
     .hint { font-size: 13px; }
+    .notes-view { max-width: 760px; margin: 0 auto; padding: 32px 24px; background: white; }
+    .notes-view h1 { margin-bottom: 24px; font-size: 38px; }
+    .notes-view section { padding: 14px 0; border-top: 1px solid var(--line); break-inside: avoid; }
+    .notes-view h2 { margin-bottom: 6px; font-size: 20px; letter-spacing: 0; }
+    .notes-view p { font-size: 19px; }
     @media (max-width: 700px) { .hint { display: none; } html.js .controls { gap: 8px; } }
     @media print {
       @page { size: 1280px 720px; margin: 0; }
+      @page notes { size: A4; margin: 15mm; }
       html, html.js body { background: white; overflow: visible; }
       html.js .deck { position: static; }
       .slide, html.js .slide { display: flex !important; position: relative; left: auto; top: auto; margin: 0; width: 1280px; height: 720px; transform: none !important; break-after: page; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       .slide:last-child { break-after: auto; }
       .controls, html.js .controls, noscript { display: none !important; }
+      .notes-view { page: notes; max-width: none; padding: 0; }
+      .notes-view h1 { margin-bottom: 12px; font-size: 24pt; }
+      .notes-view section { padding: 6px 0; }
+      .notes-view h2 { font-size: 12pt; }
+      .notes-view p { font-size: 11pt; }
     }
   </style>
 </head>
@@ -118,7 +130,7 @@
       <h1>Traveling Salesman Problem<br>Heuristics in Practice</h1>
       <p class="lead">How do graph structure, search choices and parallel execution shape the tours we find?</p>
       <p class="small"><strong>Nearest neighbour · Genetic algorithm · Simulated annealing</strong></p>
-      <p class="small">Kaan Yildiz · Andrii Ushakov · Jose Valdivia Aguero<br>Individual studies, followed by a shared-input comparison using Jose's campaign</p>
+      <p class="small">Kaan Yildiz · Andrii Ushakov · Jose Valdivia Aguero</p>
     </div>
     <footer><span>Final results · snapshot dated 14 December 2026</span><span class="page"></span></footer>
   </section>
@@ -185,7 +197,7 @@
       <div class="callout">The 10% mixing condition was harder for NN than the random cloud in this study.</div>
       <p class="source">Team NN presentation, slide 4: best of 100 starts; one ring and medians over 24 layouts per other level. Recreated from published slide summaries, not raw runs.</p>
     </div>
-    <footer><span>Individual study · graph geometry and NN quality</span><span class="page"></span></footer>
+    <footer><span>NN · graph geometry and tour quality</span><span class="page"></span></footer>
   </section>
 
   <section class="slide" id="nn-repair-study">
@@ -196,7 +208,7 @@
       <div class="callout">On St70, city 46 started worse than city 17 (814 vs. 796), but finished better after repair (683 vs. 696).</div>
       <p class="source">Team NN presentation, slides 7–11 and multi-start appendix. Repair uses relocation and 2-opt; neutral lookahead tests equal-cost moves for further improvements. The chart repairs the shortest of 16 starts.</p>
     </div>
-    <footer><span>Individual study · reconstructed from reported summaries</span><span class="page"></span></footer>
+    <footer><span>NN · repair and starting-city effects</span><span class="page"></span></footer>
   </section>
 
   <section class="slide" id="ga-selection-explained">
@@ -239,7 +251,7 @@
       <div class="callout">Crossover helped early; runs with mutation continued to improve between generations 500 and 1,000.</div>
       <p class="source">Team GA presentation, slides 3–4 and 6; 120 cities; per layout: 3 graphs × 10 seeds; matched 64-tour starting populations. Crossover probability 0.9 and mutation 0.2 when enabled. Redrawn from published summaries, not raw runs or optimality gaps.</p>
     </div>
-    <footer><span>Individual GA study · reconstructed from reported summaries</span><span class="page"></span></footer>
+    <footer><span>GA · crossover and mutation</span><span class="page"></span></footer>
   </section>
 
   <section class="slide" id="ga-cluster-study">
@@ -250,7 +262,7 @@
       <div class="callout">At both 10 and 25 units, crossover avoided a median of 10 crossings. At 3 units, it avoided 8.</div>
       <p class="source">Team GA presentation, slide 5 and notes. Two clusters of 60 cities; 30 paired runs per separation; crossover probability 0.9, mutation 0.2. These are published summaries for the tested layouts and budget, not the final campaign comparison.</p>
     </div>
-    <footer><span>Individual GA study · graph geometry</span><span class="page"></span></footer>
+    <footer><span>GA · graph geometry</span><span class="page"></span></footer>
   </section>
 
   <section class="slide" id="slide-13">
@@ -265,18 +277,39 @@
         </ol>
       </div>
       <div class="visual">
-        <svg class="diagram" viewBox="0 0 440 250" role="img" aria-label="Acceptance probability decreases as the cost increase relative to temperature grows">
-          <path d="M55 20 V205 H410" stroke="#536277" stroke-width="2" fill="none"/>
-          <path d="M55 116 H410" stroke="#d7e0e9" stroke-width="2" stroke-dasharray="5 6"/>
-          <path d="M55 27 C84.3 86.3 113.7 117.7 143 139.5 S201.7 172.9 231 180.9 S289.7 193.2 319 196.1 S377.7 200.7 407 201.7" stroke="#207462" stroke-width="4" fill="none"/>
-          <circle cx="143" cy="139.5" r="6" fill="#207462"/>
-          <g fill="#536277" font-size="17"><text x="8" y="30">100%</text><text x="18" y="120">50%</text><text x="52" y="230">0</text><text x="140" y="230">1</text><text x="227" y="230">2</text><text x="314" y="230">3</text><text x="370" y="230">Δ / T</text></g>
-          <text x="154" y="130" fill="#207462" font-size="18">37%</text>
+        <svg class="diagram" viewBox="0 0 520 254" role="img" aria-label="Schematic tour-cost landscape. The search descends into a local minimum, accepts an uphill move, then descends to the global minimum in this example.">
+          <defs>
+            <marker id="sa-move-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3" markerHeight="3" orient="auto">
+              <path d="M0 0 L10 5 L0 10 Z" fill="#207462"/>
+            </marker>
+          </defs>
+          <path d="M33 39 L40 32 L47 39 M40 32 V220 H508 M501 213 L508 220 L501 227" stroke="#536277" stroke-width="2" fill="none"/>
+          <path d="M53 60 L76 77 L115 125 L162 167 L210 132 L247 103 L281 77 L314 119 L344 152 L403 206 L442 151 L473 110 L498 42"
+                stroke="#a3b2bf" stroke-width="3" stroke-linejoin="round" fill="none"/>
+          <g fill="none" stroke="#207462" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#sa-move-arrow)">
+            <path d="M83 86 L115 125 L152 158"/>
+            <path d="M171 160 L210 132 L247 103 L271 85" stroke-dasharray="7 5"/>
+            <path d="M289 87 L314 119 L344 152 L393 197"/>
+          </g>
+          <path d="M403 101 V195" stroke="#536277" stroke-width="1.5" stroke-dasharray="3 4"/>
+          <g fill="#207462" stroke="#f2f5f8" stroke-width="2">
+            <circle cx="76" cy="77" r="6"/><circle cx="162" cy="167" r="7"/>
+            <circle cx="281" cy="77" r="6"/><circle cx="403" cy="206" r="7"/>
+          </g>
+          <g fill="#182638" font-size="17">
+            <text x="12" y="22">Tour cost</text>
+            <text x="80" y="62">Start</text>
+            <text x="162" y="192" text-anchor="middle">Local minimum</text>
+            <text x="211" y="74" text-anchor="middle" fill="#207462" font-weight="700">Accept uphill</text>
+            <text x="403" y="94" text-anchor="middle">Global minimum</text>
+            <text x="274" y="246" text-anchor="middle" fill="#536277">Neighbouring tours (schematic)</text>
+          </g>
         </svg>
-        <p class="tiny">Higher temperature makes uphill moves more likely. Cooling uses T ← max(T<sub>min</sub>, αT).</p>
+        <p class="tiny">Higher T makes uphill moves more likely.<br>Cooling: T ← max(T<sub>min</sub>, αT). The optimum may be missed.</p>
       </div>
       <div class="callout" style="grid-column:1 / -1"><strong>Example:</strong> At T = 2, a move costing +3 has a 22.3% chance. A draw of 0.15 accepts it; the saved best tour is unchanged.</div>
     </div>
+    <p class="speaker-note" hidden>Point to the first valley: improving moves alone stop here. We sometimes accept a longer tour to escape. At temperature two, a move that adds three has a 22% chance of acceptance. Cooling reduces that chance; we keep the best tour separately.</p>
     <footer><span>SA · acceptance and cooling</span><span class="page"></span></footer>
   </section>
 
@@ -303,6 +336,7 @@
       </div>
       <p class="source" style="grid-column:1 / -1">The code keeps an incremental cost, checks it periodically and before saving a potential new best, and avoids reversing rejected moves.</p>
     </div>
+    <p class="speaker-note" hidden>Two-opt cuts two edges and reverses the segment. With symmetric distances the inside edges cost the same. We score each proposal with four distances and reverse only accepted moves.</p>
     <footer><span>SA · efficient local moves</span><span class="page"></span></footer>
   </section>
 
@@ -314,6 +348,7 @@
       <div class="callout">A hotter start improved the median on Eil51 but worsened it on Berlin52 and St70.</div>
       <p class="source">Aion rounded TSPLIB, 64 chains × 20,000 proposals per batch. Per point: three cooling factors × two solver seeds × two attempts.</p>
     </div>
+    <p class="speaker-note" hidden>A hotter start helped Eil51 but hurt Berlin52 and St70. Starting temperature should be tuned to the scale of uphill moves; this sweep doesn’t isolate the cause of the difference.</p>
     <footer><span>SA · parameter sensitivity</span><span class="page"></span></footer>
   </section>
 
@@ -326,8 +361,9 @@
         <div class="step"><span>03 · MULTI-GPU</span><h3>Split the same chain list</h3><p>Each GPU worker receives a slice, without exchanging tours. The host restores chain order, validates returned tours and selects the shortest.</p></div>
       </div>
       <div class="callout">With the same 512 chains and proposal count, Aion wall time fell from <strong>1,578 s on one core to 26 s on 64</strong>.</div>
-      <p class="source">Each chain owns its tour, temperature and random stream. Ordered results matched across worker counts within each backend. See the final slide for speedup and efficiency.</p>
+      <p class="source">Each chain owns its tour, temperature and random stream. Ordered results matched across worker counts within each backend. See the backup plots for speedup and efficiency.</p>
     </div>
+    <p class="speaker-note" hidden>Moves within a chain depend on the current tour, so we parallelize across chains. CPU threads run independent chains. On GPUs, a thread or warp runs a chain; with several GPUs, we split the same chain list across devices.</p>
     <footer><span>SA · fixed workload · independent chains</span><span class="page"></span></footer>
   </section>
 
@@ -344,11 +380,12 @@
       <div class="callout" style="grid-column:1 / -1">The host still validates every tour, so kernel improvements alone overstate the batch-level gain.</div>
       <p class="source" style="grid-column:1 / -1">Iris job 6522688; 1,024 cities, 4,096 chains × 2,048 proposals. Phase medians reported separately; ordered results matched between lane layouts.</p>
     </div>
+    <p class="speaker-note" hidden>On one V100, warp mode sped up the kernel 9.22 times, but the whole batch only 1.34 times. The host still checked every returned tour, so validation barely changed.</p>
     <footer><span>One V100 · one versus 32 lanes per chain</span><span class="page"></span></footer>
   </section>
 
   <section class="slide" id="comparison-protocol">
-    <header><p class="eyebrow">Final comparison · Jose's campaign only</p><h2>Same instances; different search budgets</h2></header>
+    <header><p class="eyebrow">Final comparison · Aion benchmarks</p><h2>Same instances; different search budgets</h2></header>
     <div class="body">
       <div class="cards">
         <div class="card"><h3>NN</h3><p>Up to 64 fixed starting cities; return the shortest constructed tour.</p></div>
@@ -358,6 +395,7 @@
       <div class="callout">All three use the same instance and objective, one requested Aion CPU, dense mode and attempt 0. <strong>Work and elapsed time are not equal.</strong></div>
       <p class="source">Rounded distances for TSPLIB; unrounded for synthetic layouts. NN is one deterministic batch per instance; GA and SA summarize 18 batches per instance. Timing is wall time to complete a batch, excluding scheduler wait.</p>
     </div>
+    <p class="speaker-note" hidden>We used the same Aion instances and distance rules on one requested CPU. The search budgets differ, so compare the quality and completion time each batch delivered under its stated settings.</p>
     <footer><span>Final comparison · one dataset, explicit boundaries</span><span class="page"></span></footer>
   </section>
 
@@ -367,8 +405,9 @@
       <div class="chart-legend"><span class="nn"><b>●</b>NN</span><span class="ga"><b>■</b>GA</span><span class="sa"><b>▲</b>SA</span><span>Filled: median or sole batch</span><span>Open + dashed: best recorded batch</span></div>
       <svg id="chart-optimal-gap" class="diagram" viewBox="0 0 1144 312" role="img" aria-label="Optimality gaps for NN, GA and SA on Eil51, Berlin52 and St70. Open markers show the lowest recorded gap; filled markers show medians or the single NN batch."></svg>
       <div class="callout">SA had the smallest median gap on all three problems and reached the Berlin52 optimum in its best batch.</div>
-      <p class="source">Jose's Aion rounded-TSPLIB runs, attempt 0. Gap = 100 × (tour − optimum) / optimum. GA and SA summarize 18 batches each per problem; NN has one. Each batch returns its best tour; work differs by algorithm.</p>
+      <p class="source">Aion rounded-TSPLIB runs, attempt 0. Gap = 100 × (tour − optimum) / optimum. GA and SA summarize 18 batches each per problem; NN has one. Each batch returns its best tour; work differs by algorithm.</p>
     </div>
+    <p class="speaker-note" hidden>Filled points show the median or single NN batch; open points show the best batch. SA came closest on all three cases. Its best Berlin52 batch matched the known optimum.</p>
     <footer><span>Final comparison · known optima · rounded TSPLIB</span><span class="page"></span></footer>
   </section>
 
@@ -380,6 +419,7 @@
       <div class="callout">NN finished in 2.62–2.77 s, SA in 7.06–7.15 s, and GA in 8.36–8.53 s on these three instances.</div>
       <p class="source">Same Aion rows as the gap plot. Wall time includes startup, setup and writing results; it excludes scheduler queue wait. These are batch completion times, not times to the best tour. A median time and median gap need not come from the same batch.</p>
     </div>
+    <p class="speaker-note" hidden>NN finished in about three seconds, SA in seven, and GA in eight and a half. These are batch completion times, including setup and output, without queue wait.</p>
     <footer><span>Final comparison · completed wrapper wall time</span><span class="page"></span></footer>
   </section>
 
@@ -389,8 +429,9 @@
       <div class="chart-legend"><span class="nn"><b>●</b>NN</span><span class="ga"><b>■</b>GA</span><span class="sa"><b>▲</b>SA</span><span>Median batch wall time · both axes logarithmic</span></div>
       <svg id="chart-size-time" class="diagram" viewBox="0 0 1144 300" role="img" aria-label="Three panels plot NN, GA and SA median completion time by city count for uniform, loose-cluster and circular layouts."></svg>
       <div class="callout">At 4,096 cities: GA took about 10.5 s, NN about 19 s, and SA 47–48 s. These batches perform different amounts of work.</div>
-      <p class="source">Jose's Aion synthetic campaign: unrounded dense distances, one requested CPU, attempt 0. Per size and layout: two instances, NN n=2, GA and SA n=36 each. Startup matters at small sizes. Lines connect measured sizes.</p>
+      <p class="source">Aion synthetic benchmarks: unrounded dense distances, one requested CPU, attempt 0. Per size and layout: two instances, NN n=2, GA and SA n=36 each. Startup matters at small sizes. Lines connect measured sizes.</p>
     </div>
+    <p class="speaker-note" hidden>The runtime order changed with size. At 4,096 cities, GA took about 10.5 seconds, NN about 19, and SA 47 to 48. Let’s see what quality those budgets bought.</p>
     <footer><span>Final comparison · layout, size and whole-batch time</span><span class="page"></span></footer>
   </section>
 
@@ -400,8 +441,9 @@
       <div class="chart-legend"><span class="nn"><b>●</b>NN</span><span class="ga"><b>■</b>GA</span><span class="sa"><b>▲</b>SA</span><span>64 cities · median excess · log scale of cost ratio</span></div>
       <svg id="chart-quality-64" class="diagram" viewBox="0 0 1144 345" role="img" aria-label="For six 64-city layouts, the median percentage excess of each algorithm over the shortest tour observed on the same instance."></svg>
       <div class="callout">SA stayed within 1.85% of the best observed tour across these layout medians. On circle instances, NN and SA both had 0.00% median excess.</div>
-      <p class="source">Jose's Aion data: reference = shortest tour among these batches for each instance. Two instances per layout; NN n=2, GA and SA n=36 each. The reference is not a proven optimum. The scale uses log(tour / reference) and labels percentage excess.</p>
+      <p class="source">The reference is the shortest tour observed in the Aion batches for each instance. Two instances per layout; NN n=2, GA and SA n=36 each. The reference is not a proven optimum. The scale uses log(tour / reference) and labels percentage excess.</p>
     </div>
+    <p class="speaker-note" hidden>At 64 cities, SA’s median was within 1.85% of the shortest observed tour in every layout. NN and SA tied on the circle. The dotted line marks the best tour we found on each instance.</p>
     <footer><span>Final comparison · best observed, not an optimality gap</span><span class="page"></span></footer>
   </section>
 
@@ -413,6 +455,7 @@
       <div class="callout">NN supplied the shortest observed tour on all six instances. The gap to the true optimum is unknown.</div>
       <p class="source">Same Aion protocol and per-instance reference as the 64-city plot, with a wider axis. Two instances per layout; NN n=2, GA and SA n=36 each. Different GA/SA search budgets may change the result.</p>
     </div>
+    <p class="speaker-note" hidden>At 1,024 cities, NN found the shortest observed tour on all six instances shown. SA still had 20,000 proposals per chain. A longer search or a better starting tour is worth testing at that size.</p>
     <footer><span>Final comparison · large instances · unequal fixed budgets</span><span class="page"></span></footer>
   </section>
 
@@ -424,6 +467,7 @@
       <div class="callout">At 50% density, localized edges lowered feasibility for all three variants. At 30% localized density, none found a tour.</div>
       <p class="source">64 cities with planted tours; only existing direct edges are allowed. NN: 256 starts per cell; GA/SA: 4,608 outcomes including repeats. GA: 40 generations / population 32; SA: 500 proposals. Unequal search budgets.</p>
     </div>
+    <p class="speaker-note" hidden>Every graph had a tour by construction. At 50% density, localizing the extra edges reduced SA’s success from about 56% to 21%. Placement matters even at the same density.</p>
     <footer><span>Final comparison · direct-edge feasibility</span><span class="page"></span></footer>
   </section>
 
@@ -432,11 +476,12 @@
     <div class="body">
       <div class="cards">
         <div class="card"><h3>Nearest neighbour</h3><p>Fastest on the three TSPLIB cases. At 1,024 cities it also found the shortest observed tours in the three layouts shown.</p></div>
-        <div class="card"><h3>Genetic algorithm</h3><p>The teammate study shows why crossover and mutation matter. At the campaign’s 80-generation budget, GA left larger gaps.</p></div>
+        <div class="card"><h3>Genetic algorithm</h3><p>Crossover and mutation improved tours in the operator study. At 80 generations on Aion, GA left larger gaps than NN and SA.</p></div>
         <div class="card"><h3>Simulated annealing</h3><p>Closest to the known optimum on the three TSPLIB cases. Independent chains scale; host validation still limits the GPU speedup.</p></div>
       </div>
       <div class="callout">Judge a method by the time and quality it delivers on the target graph. These batches used different search budgets.</div>
     </div>
+    <p class="speaker-note" hidden>NN was quickest on the small TSPLIB cases; SA was closest to their optima. GA’s operator study showed the benefit of combining crossover and mutation. Judge each method by time, tour quality, and feasibility on the target graph.</p>
     <footer><span>Graph structure · search behaviour · resources</span><span class="page"></span></footer>
   </section>
 
@@ -453,6 +498,7 @@
       </table>
       <p class="source"><a href="../benchmarks/final-2026-12-14/README.md">Frozen results and coverage</a> · 14 Dec 2026, 11:57 UTC. The archive retains retries, failures and unfinished cases.</p>
     </div>
+    <p class="speaker-note" hidden>The archive freezes results from WSL, Aion, and Iris at the stated cutoff. It also records the cases that were still unfinished.</p>
     <footer><span>Final results at the snapshot cutoff</span><span class="page"></span></footer>
   </section>
 
@@ -462,32 +508,71 @@
       <table class="compact">
         <thead><tr><th>Study</th><th>Presentation and evidence</th></tr></thead>
         <tbody>
-          <tr><td>Individual NN / GA</td><td><a href="https://github.com/itwasneo/computational-methods-project/pull/166">NN presentation · PR 166</a> · <a href="https://github.com/itwasneo/computational-methods-project/pull/165">GA presentation · PR 165</a></td></tr>
+          <tr><td>NN and GA studies</td><td><a href="https://github.com/itwasneo/computational-methods-project/pull/166">NN presentation · PR 166</a> · <a href="https://github.com/itwasneo/computational-methods-project/pull/165">GA presentation · PR 165</a></td></tr>
           <tr><td>SA mechanics</td><td><a href="../docs/algorithm-baselines.md">Algorithm baseline</a> · <a href="../src/tsp_hpc/solvers/sa/parallel.py">CPU</a> · <a href="../src/tsp_hpc/solvers/sa/cuda.py">CUDA</a></td></tr>
           <tr><td>SA performance</td><td><a href="../benchmarks/2026-12-13/README.md">Kernel and batch experiments</a> · <a href="../benchmarks/2026-12-13-long/README.md">fixed-work scaling records</a></td></tr>
           <tr><td>Final comparisons and coverage</td><td><a href="../benchmarks/final-2026-12-14/README.md">Final local, Aion and Iris results</a></td></tr>
         </tbody>
       </table>
-      <p class="source">NN and GA study figures were redrawn from published summaries. Cross-algorithm plots use only Jose's Aion campaign data.</p>
+      <p class="source">The NN and GA study figures use the reported summaries. The final cross-algorithm plots use the Aion benchmark dataset.</p>
     </div>
+    <p class="speaker-note" hidden>The study summaries, solver code, and benchmark archive are linked here. The final cross-algorithm plots use the Aion dataset.</p>
     <footer><span>Deck compiled 2026-12-14 · presentation is self-contained for offline viewing</span><span class="page"></span></footer>
   </section>
 
-  <section class="slide" id="sa-scaling">
-    <header><p class="eyebrow">Backup · SA fixed-work scaling</p><h2>Speedup and parallel efficiency</h2></header>
+  <section class="slide" id="aion-speedup">
+    <header><p class="eyebrow">Backup · SA fixed-work scaling</p><h2>Aion CPU speedup</h2></header>
     <div class="body">
-      <div class="chart-legend"><span class="sa"><b>▲</b>Measured SA</span><span>– – Ideal</span><span>Speedup = T₁ / Tₚ</span><span>Efficiency = speedup / p</span></div>
-      <svg id="chart-sa-scaling" class="diagram" viewBox="0 0 1144 350" role="img" aria-label="SA speedup and parallel efficiency on Aion CPU cores and Iris V100 GPUs, each relative to one resource of its own kind, with dashed ideal guides."></svg>
-      <div class="callout">At 64 Aion cores: <strong>60.6×, 94.7%</strong>. At four active V100s: <strong>1.74×, 43.4%</strong>.</div>
-      <p class="source">4,096 cities; 512 chains × 524,288 proposals; three warmed repeats. Each platform has its own one-resource baseline. Iris used one four-GPU allocation for all configurations. Efficiency is relative scaling, not device utilization.</p>
+      <div class="chart-legend"><span class="sa"><b>▲</b>Measured SA</span><span>– – Ideal linear speedup</span><span>Speedup = one-core time / parallel time</span></div>
+      <svg id="chart-aion-speedup" class="diagram" viewBox="0 0 1144 320" role="img" aria-label="Aion CPU speedup relative to one core, compared with ideal linear speedup."></svg>
+      <div class="callout">The same SA batch went from <strong>1,577.88 s on one core to 26.04 s on 64 cores</strong>: 60.60× faster.</div>
+      <p class="source">4,096 cities; 512 chains × 524,288 proposals; median batch wall time over three warmed repeats. Core counts ran in separate allocations.</p>
     </div>
-    <footer><span>Fixed-work batch wall time · measured against ideal scaling</span><span class="page"></span></footer>
+    <p class="speaker-note" hidden>With the same 512 chains, Aion went from about 26 minutes on one core to 26 seconds on 64 cores. That’s a 60.6-times speedup.</p>
+    <footer><span>Fixed-work speedup · one-core Aion baseline</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="aion-efficiency">
+    <header><p class="eyebrow">Backup · SA fixed-work scaling</p><h2>Aion CPU parallel efficiency</h2></header>
+    <div class="body">
+      <div class="chart-legend"><span class="sa"><b>▲</b>Measured SA</span><span>– – Ideal: 100%</span><span>Efficiency = speedup / active cores × 100%</span></div>
+      <svg id="chart-aion-efficiency" class="diagram" viewBox="0 0 1144 320" role="img" aria-label="Aion CPU parallel efficiency by active core count, compared with the ideal 100 percent line."></svg>
+      <div class="callout">At 64 cores, SA retained <strong>94.7% parallel efficiency</strong>.</div>
+      <p class="source">Same fixed workload and three warmed repeats. The 8- and 16-core measurements were slightly above 100%; core counts ran in separate allocations.</p>
+    </div>
+    <p class="speaker-note" hidden>Efficiency is speedup divided by the number of cores. At 64 cores, 60.6 divided by 64 gives 94.7% of ideal scaling.</p>
+    <footer><span>Parallel efficiency · one-core Aion baseline</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="iris-speedup">
+    <header><p class="eyebrow">Backup · SA fixed-work scaling</p><h2>Iris GPU speedup</h2></header>
+    <div class="body">
+      <div class="chart-legend"><span class="sa"><b>▲</b>Measured SA</span><span>– – Ideal linear speedup</span><span>Speedup = one-GPU time / parallel time</span></div>
+      <svg id="chart-iris-speedup" class="diagram" viewBox="0 0 1144 320" role="img" aria-label="Iris V100 GPU speedup relative to one active GPU, compared with ideal linear speedup."></svg>
+      <div class="callout">The same SA batch went from <strong>17.45 s on one V100 to 10.05 s on four V100s</strong>: 1.74× faster.</div>
+      <p class="source">4,096 cities; 512 chains × 524,288 proposals; median batch wall time over three warmed repeats. All configurations ran in one four-GPU allocation.</p>
+    </div>
+    <p class="speaker-note" hidden>On Iris, the baseline is one active V100. Going from one to four cut the batch time from 17.45 to 10.05 seconds: a 1.74-times speedup.</p>
+    <footer><span>Fixed-work speedup · one-V100 Iris baseline</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="iris-efficiency">
+    <header><p class="eyebrow">Backup · SA fixed-work scaling</p><h2>Iris GPU parallel efficiency</h2></header>
+    <div class="body">
+      <div class="chart-legend"><span class="sa"><b>▲</b>Measured SA</span><span>– – Ideal: 100%</span><span>Efficiency = speedup / active GPUs × 100%</span></div>
+      <svg id="chart-iris-efficiency" class="diagram" viewBox="0 0 1144 320" role="img" aria-label="Iris V100 GPU parallel efficiency by active GPU count, compared with the ideal 100 percent line."></svg>
+      <div class="callout">Parallel efficiency fell from <strong>68.0% on two V100s to 43.4% on four</strong>.</div>
+      <p class="source">Same fixed workload and three warmed repeats, within one four-GPU allocation. Parallel efficiency measures scaling relative to one active V100.</p>
+    </div>
+    <p class="speaker-note" hidden>Efficiency was 68% on two V100s and 43.4% on four. Four GPUs still finished sooner, but each extra GPU gave a smaller gain.</p>
+    <footer><span>Parallel efficiency · one-V100 Iris baseline</span><span class="page"></span></footer>
   </section>
 </main>
 <div class="controls" aria-label="Presentation controls">
   <button type="button" id="previous" aria-label="Previous slide">← Previous</button>
   <span id="counter" aria-live="polite"></span>
   <button type="button" id="next" aria-label="Next slide">Next →</button>
+  <a id="notes-link" class="notes-link" href="?notes" target="_blank" rel="noopener" aria-label="Open speaker notes in a new tab">Notes</a>
   <span class="hint">← / → · Page Up / Down · Home / End · F fullscreen</span>
 </div>
 <noscript><p>JavaScript is disabled: scroll to view all slides.</p></noscript>
@@ -557,9 +642,33 @@
 <script>
   (() => {
     const slides = Array.from(document.querySelectorAll('.slide'));
+    if (new URLSearchParams(location.search).has('notes')) {
+      document.title = `Speaker notes — ${document.title}`;
+      const notesView = document.createElement('main');
+      notesView.className = 'notes-view';
+      const title = document.createElement('h1');
+      title.textContent = 'Speaker notes';
+      notesView.append(title);
+      slides.forEach((slide, i) => {
+        const note = slide.querySelector('.speaker-note');
+        if (!note) return;
+        const section = document.createElement('section');
+        section.id = `note-${i + 1}`;
+        const heading = document.createElement('h2');
+        heading.textContent = `${i + 1} · ${slide.querySelector('h2').textContent}`;
+        const cue = document.createElement('p');
+        cue.textContent = note.textContent;
+        section.append(heading, cue);
+        notesView.append(section);
+      });
+      document.body.replaceChildren(notesView);
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      return;
+    }
     const prev = document.getElementById('previous');
     const next = document.getElementById('next');
     const counter = document.getElementById('counter');
+    const notesLink = document.getElementById('notes-link');
     const figures = JSON.parse(document.getElementById('figure-data').textContent);
     const svgNS = 'http://www.w3.org/2000/svg';
     const algorithms = [
@@ -686,34 +795,36 @@
       });
       label(svg, 572, 294, xAxis, {'text-anchor':'middle'});
     }
-    function scalingPlots() {
-      const svg = document.getElementById('chart-sa-scaling');
+    function scalingPlot(id, {label: platform, resources, seconds}, metric, xLabel) {
+      const svg = document.getElementById(id);
       const sa = algorithms[2];
-      figures.sa_scaling.forEach(({label: platform, resources, seconds}, column) => {
-        const left = 64 + column * 569, right = left + 482;
-        const maxResources = resources.at(-1);
-        const x = p => left + (p - 1) / (maxResources - 1) * (right - left);
-        const speedups = seconds.map(t => seconds[0] / t);
-        label(svg, (left + right) / 2, 20, platform, {'text-anchor':'middle', fill:'#182638', 'font-size':20, 'font-weight':700});
-        for (const [row, efficiency] of [false, true].entries()) {
-          const top = 36 + row * 159, bottom = top + 110;
-          const ticks = efficiency ? [0, 25, 50, 75, 100] : [0, maxResources / 4, maxResources / 2, maxResources * 3 / 4, maxResources];
-          const max = efficiency ? 110 : maxResources;
-          const y = value => bottom - value / max * (bottom - top);
-          const unit = efficiency ? '%' : '×';
-          ticks.forEach(tick => {
-            element(svg, 'line', {x1:left, x2:right, y1:y(tick), y2:y(tick), stroke:'#d7e0e9'});
-            label(svg, left - 11, y(tick) + 5, `${tick}${unit}`, {'text-anchor':'end', 'font-size':14});
-          });
-          element(svg, 'line', {x1:left, x2:right, y1:y(efficiency ? 100 : 1), y2:y(efficiency ? 100 : maxResources), stroke:'#536277', 'stroke-width':1.8, 'stroke-dasharray':'6 5'});
-          const values = efficiency ? speedups.map((s, i) => 100 * s / resources[i]) : speedups;
-          element(svg, 'polyline', {points:values.map((v, i) => `${x(resources[i])},${y(v)}`).join(' '), stroke:sa.color, 'stroke-width':2.8, fill:'none'});
-          values.forEach((value, i) => {
-            const p = resources[i], px = x(p), py = y(value);
-            marker(svg, px, py, sa, `${platform}, ${p}: ${number.format(value)}${unit}`);
-            label(svg, px, bottom + 21, String(p), {'text-anchor':'middle', 'font-size':15});
-          });
-        }
+      const efficiency = metric === 'efficiency';
+      const unit = efficiency ? '%' : '×';
+      const maxResources = resources.at(-1);
+      const ticks = efficiency ? [0,25,50,75,100] : [0,1,2,3,4].map(tick => tick * maxResources / 4);
+      const max = efficiency ? 112 : maxResources * 1.14;
+      const left = 100, right = 1087, top = 22, bottom = 258;
+      const x = p => left + (p - 1) / (maxResources - 1) * (right - left);
+      const y = value => bottom - value / max * (bottom - top);
+      ticks.forEach(tick => {
+        element(svg, 'line', {x1:left, x2:right, y1:y(tick), y2:y(tick), stroke:'#d7e0e9'});
+        label(svg, left - 13, y(tick) + 5, `${tick}${unit}`, {'text-anchor':'end', 'font-size':17});
+      });
+      label(svg, 25, 140, efficiency ? 'Parallel efficiency' : 'Speedup', {transform:'rotate(-90 25 140)', 'text-anchor':'middle'});
+      label(svg, (left + right) / 2, 311, xLabel, {'text-anchor':'middle', 'font-size':18});
+      element(svg, 'line', {x1:left, x2:right, y1:y(efficiency ? 100 : 1), y2:y(efficiency ? 100 : maxResources), stroke:'#536277', 'stroke-width':2, 'stroke-dasharray':'8 6'});
+      const values = seconds.map((time, i) => {
+        const speedup = seconds[0] / time;
+        return efficiency ? 100 * speedup / resources[i] : speedup;
+      });
+      const points = values.map((value, i) => `${x(resources[i])},${y(value)}`);
+      element(svg, 'polyline', {points:points.join(' '), stroke:sa.color, 'stroke-width':3, fill:'none'});
+      values.forEach((value, i) => {
+        const p = resources[i], px = x(p), py = y(value);
+        const display = `${value.toFixed(efficiency ? 1 : 2)}${unit}`;
+        marker(svg, px, py, sa, `${platform}, ${p}: ${display}`);
+        label(svg, px, py - 15, display, {'text-anchor':'middle', 'font-size':18, 'font-weight':700, fill:sa.color});
+        label(svg, px, bottom + 24, String(p), {'text-anchor':'middle', 'font-size':17});
       });
     }
     studyBars('chart-nn-repair', figures.peer_nn_repair, 25, [0,5,10,15,20,25], 350, 2, algorithms[0].color);
@@ -726,7 +837,11 @@
     comparisonDots('chart-quality-64', figures.comparison_layout_quality, {ticks:[0,25,50,100,200,400], unit:'%', axis:'Excess over shortest observed tour · dotted line marks that tour', logRatio:true});
     comparisonDots('chart-quality-1024', figures.comparison_large_quality, {ticks:[0,100,300,700,1500,3100,6300], unit:'%', axis:'Excess over shortest observed tour · dotted line marks that tour', logRatio:true});
     linePanels('chart-sparse', figures.comparison_sparse, {xValues:[30,50,75], yTicks:[0,25,50,75,100], xAxis:'Edge density', xUnit:'%', yUnit:'%', denominators:{nn:256, ga:4608, sa:4608}});
-    scalingPlots();
+    const [aion, iris] = figures.sa_scaling;
+    scalingPlot('chart-aion-speedup', aion, 'speedup', 'Active CPU cores');
+    scalingPlot('chart-aion-efficiency', aion, 'efficiency', 'Active CPU cores');
+    scalingPlot('chart-iris-speedup', iris, 'speedup', 'Active V100 GPUs');
+    scalingPlot('chart-iris-efficiency', iris, 'efficiency', 'Active V100 GPUs');
     let current = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1).replace('slide-', ''), 10) || 1) - 1));
     document.documentElement.classList.add('js');
     slides.forEach((slide, i) => {
@@ -744,6 +859,7 @@
         slide.setAttribute('aria-hidden', index === current ? 'false' : 'true');
       });
       counter.textContent = `${current + 1} / ${slides.length}`;
+      notesLink.href = `?notes#note-${current + 1}`;
       prev.disabled = current === 0;
       next.disabled = current === slides.length - 1;
       history.replaceState(null, '', `#slide-${current + 1}`);
