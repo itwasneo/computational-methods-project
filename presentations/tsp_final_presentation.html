@@ -265,15 +265,35 @@
         </ol>
       </div>
       <div class="visual">
-        <svg class="diagram" viewBox="0 0 440 250" role="img" aria-label="Acceptance probability decreases as the cost increase relative to temperature grows">
-          <path d="M55 20 V205 H410" stroke="#536277" stroke-width="2" fill="none"/>
-          <path d="M55 116 H410" stroke="#d7e0e9" stroke-width="2" stroke-dasharray="5 6"/>
-          <path d="M55 27 C84.3 86.3 113.7 117.7 143 139.5 S201.7 172.9 231 180.9 S289.7 193.2 319 196.1 S377.7 200.7 407 201.7" stroke="#207462" stroke-width="4" fill="none"/>
-          <circle cx="143" cy="139.5" r="6" fill="#207462"/>
-          <g fill="#536277" font-size="17"><text x="8" y="30">100%</text><text x="18" y="120">50%</text><text x="52" y="230">0</text><text x="140" y="230">1</text><text x="227" y="230">2</text><text x="314" y="230">3</text><text x="370" y="230">Δ / T</text></g>
-          <text x="154" y="130" fill="#207462" font-size="18">37%</text>
+        <svg class="diagram" viewBox="0 0 520 254" role="img" aria-label="Schematic tour-cost landscape. The search descends into a local minimum, accepts an uphill move, then descends to the global minimum in this example.">
+          <defs>
+            <marker id="sa-move-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3" markerHeight="3" orient="auto">
+              <path d="M0 0 L10 5 L0 10 Z" fill="#207462"/>
+            </marker>
+          </defs>
+          <path d="M33 39 L40 32 L47 39 M40 32 V220 H508 M501 213 L508 220 L501 227" stroke="#536277" stroke-width="2" fill="none"/>
+          <path d="M53 60 L76 77 L115 125 L162 167 L210 132 L247 103 L281 77 L314 119 L344 152 L403 206 L442 151 L473 110 L498 42"
+                stroke="#a3b2bf" stroke-width="3" stroke-linejoin="round" fill="none"/>
+          <g fill="none" stroke="#207462" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#sa-move-arrow)">
+            <path d="M83 86 L115 125 L152 158"/>
+            <path d="M171 160 L210 132 L247 103 L271 85" stroke-dasharray="7 5"/>
+            <path d="M289 87 L314 119 L344 152 L393 197"/>
+          </g>
+          <path d="M403 101 V195" stroke="#536277" stroke-width="1.5" stroke-dasharray="3 4"/>
+          <g fill="#207462" stroke="#f2f5f8" stroke-width="2">
+            <circle cx="76" cy="77" r="6"/><circle cx="162" cy="167" r="7"/>
+            <circle cx="281" cy="77" r="6"/><circle cx="403" cy="206" r="7"/>
+          </g>
+          <g fill="#182638" font-size="17">
+            <text x="12" y="22">Tour cost</text>
+            <text x="80" y="62">Start</text>
+            <text x="162" y="192" text-anchor="middle">Local minimum</text>
+            <text x="211" y="74" text-anchor="middle" fill="#207462" font-weight="700">Accept uphill</text>
+            <text x="403" y="94" text-anchor="middle">Global minimum</text>
+            <text x="274" y="246" text-anchor="middle" fill="#536277">Neighbouring tours (schematic)</text>
+          </g>
         </svg>
-        <p class="tiny">Higher temperature makes uphill moves more likely. Cooling uses T ← max(T<sub>min</sub>, αT).</p>
+        <p class="tiny">Higher T makes uphill moves more likely.<br>Cooling: T ← max(T<sub>min</sub>, αT). The optimum may be missed.</p>
       </div>
       <div class="callout" style="grid-column:1 / -1"><strong>Example:</strong> At T = 2, a move costing +3 has a 22.3% chance. A draw of 0.15 accepts it; the saved best tour is unchanged.</div>
     </div>
