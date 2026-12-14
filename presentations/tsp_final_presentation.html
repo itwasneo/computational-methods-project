@@ -346,7 +346,7 @@
         <div class="step"><span>03 · MULTI-GPU</span><h3>Split the same chain list</h3><p>Each GPU worker receives a slice, without exchanging tours. The host restores chain order, validates returned tours and selects the shortest.</p></div>
       </div>
       <div class="callout">With the same 512 chains and proposal count, Aion wall time fell from <strong>1,578 s on one core to 26 s on 64</strong>.</div>
-      <p class="source">Each chain owns its tour, temperature and random stream. Ordered results matched across worker counts within each backend. See the final slide for speedup and efficiency.</p>
+      <p class="source">Each chain owns its tour, temperature and random stream. Ordered results matched across worker counts within each backend. See the backup plots for speedup and efficiency.</p>
     </div>
     <footer><span>SA · fixed workload · independent chains</span><span class="page"></span></footer>
   </section>
@@ -493,15 +493,48 @@
     <footer><span>Deck compiled 2026-12-14 · presentation is self-contained for offline viewing</span><span class="page"></span></footer>
   </section>
 
-  <section class="slide" id="sa-scaling">
-    <header><p class="eyebrow">Backup · SA fixed-work scaling</p><h2>Speedup and parallel efficiency</h2></header>
+  <section class="slide" id="aion-speedup">
+    <header><p class="eyebrow">Backup · SA fixed-work scaling</p><h2>Aion CPU speedup</h2></header>
     <div class="body">
-      <div class="chart-legend"><span class="sa"><b>▲</b>Measured SA</span><span>– – Ideal</span><span>Speedup = T₁ / Tₚ</span><span>Efficiency = speedup / p</span></div>
-      <svg id="chart-sa-scaling" class="diagram" viewBox="0 0 1144 350" role="img" aria-label="SA speedup and parallel efficiency on Aion CPU cores and Iris V100 GPUs, each relative to one resource of its own kind, with dashed ideal guides."></svg>
-      <div class="callout">At 64 Aion cores: <strong>60.6×, 94.7%</strong>. At four active V100s: <strong>1.74×, 43.4%</strong>.</div>
-      <p class="source">4,096 cities; 512 chains × 524,288 proposals; three warmed repeats. Each platform has its own one-resource baseline. Iris used one four-GPU allocation for all configurations. Efficiency is relative scaling, not device utilization.</p>
+      <div class="chart-legend"><span class="sa"><b>▲</b>Measured SA</span><span>– – Ideal linear speedup</span><span>Speedup = one-core time / parallel time</span></div>
+      <svg id="chart-aion-speedup" class="diagram" viewBox="0 0 1144 320" role="img" aria-label="Aion CPU speedup relative to one core, compared with ideal linear speedup."></svg>
+      <div class="callout">The same SA batch went from <strong>1,577.88 s on one core to 26.04 s on 64 cores</strong>: 60.60× faster.</div>
+      <p class="source">4,096 cities; 512 chains × 524,288 proposals; median batch wall time over three warmed repeats. Core counts ran in separate allocations.</p>
     </div>
-    <footer><span>Fixed-work batch wall time · measured against ideal scaling</span><span class="page"></span></footer>
+    <footer><span>Fixed-work speedup · one-core Aion baseline</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="aion-efficiency">
+    <header><p class="eyebrow">Backup · SA fixed-work scaling</p><h2>Aion CPU parallel efficiency</h2></header>
+    <div class="body">
+      <div class="chart-legend"><span class="sa"><b>▲</b>Measured SA</span><span>– – Ideal: 100%</span><span>Efficiency = speedup / active cores × 100%</span></div>
+      <svg id="chart-aion-efficiency" class="diagram" viewBox="0 0 1144 320" role="img" aria-label="Aion CPU parallel efficiency by active core count, compared with the ideal 100 percent line."></svg>
+      <div class="callout">At 64 cores, SA retained <strong>94.7% parallel efficiency</strong>.</div>
+      <p class="source">Same fixed workload and three warmed repeats. The 8- and 16-core measurements were slightly above 100%; core counts ran in separate allocations.</p>
+    </div>
+    <footer><span>Parallel efficiency · one-core Aion baseline</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="iris-speedup">
+    <header><p class="eyebrow">Backup · SA fixed-work scaling</p><h2>Iris GPU speedup</h2></header>
+    <div class="body">
+      <div class="chart-legend"><span class="sa"><b>▲</b>Measured SA</span><span>– – Ideal linear speedup</span><span>Speedup = one-GPU time / parallel time</span></div>
+      <svg id="chart-iris-speedup" class="diagram" viewBox="0 0 1144 320" role="img" aria-label="Iris V100 GPU speedup relative to one active GPU, compared with ideal linear speedup."></svg>
+      <div class="callout">The same SA batch went from <strong>17.45 s on one V100 to 10.05 s on four V100s</strong>: 1.74× faster.</div>
+      <p class="source">4,096 cities; 512 chains × 524,288 proposals; median batch wall time over three warmed repeats. All configurations ran in one four-GPU allocation.</p>
+    </div>
+    <footer><span>Fixed-work speedup · one-V100 Iris baseline</span><span class="page"></span></footer>
+  </section>
+
+  <section class="slide" id="iris-efficiency">
+    <header><p class="eyebrow">Backup · SA fixed-work scaling</p><h2>Iris GPU parallel efficiency</h2></header>
+    <div class="body">
+      <div class="chart-legend"><span class="sa"><b>▲</b>Measured SA</span><span>– – Ideal: 100%</span><span>Efficiency = speedup / active GPUs × 100%</span></div>
+      <svg id="chart-iris-efficiency" class="diagram" viewBox="0 0 1144 320" role="img" aria-label="Iris V100 GPU parallel efficiency by active GPU count, compared with the ideal 100 percent line."></svg>
+      <div class="callout">Parallel efficiency fell from <strong>68.0% on two V100s to 43.4% on four</strong>.</div>
+      <p class="source">Same fixed workload and three warmed repeats, within one four-GPU allocation. Parallel efficiency measures scaling relative to one active V100.</p>
+    </div>
+    <footer><span>Parallel efficiency · one-V100 Iris baseline</span><span class="page"></span></footer>
   </section>
 </main>
 <div class="controls" aria-label="Presentation controls">
@@ -706,34 +739,36 @@
       });
       label(svg, 572, 294, xAxis, {'text-anchor':'middle'});
     }
-    function scalingPlots() {
-      const svg = document.getElementById('chart-sa-scaling');
+    function scalingPlot(id, {label: platform, resources, seconds}, metric, xLabel) {
+      const svg = document.getElementById(id);
       const sa = algorithms[2];
-      figures.sa_scaling.forEach(({label: platform, resources, seconds}, column) => {
-        const left = 64 + column * 569, right = left + 482;
-        const maxResources = resources.at(-1);
-        const x = p => left + (p - 1) / (maxResources - 1) * (right - left);
-        const speedups = seconds.map(t => seconds[0] / t);
-        label(svg, (left + right) / 2, 20, platform, {'text-anchor':'middle', fill:'#182638', 'font-size':20, 'font-weight':700});
-        for (const [row, efficiency] of [false, true].entries()) {
-          const top = 36 + row * 159, bottom = top + 110;
-          const ticks = efficiency ? [0, 25, 50, 75, 100] : [0, maxResources / 4, maxResources / 2, maxResources * 3 / 4, maxResources];
-          const max = efficiency ? 110 : maxResources;
-          const y = value => bottom - value / max * (bottom - top);
-          const unit = efficiency ? '%' : '×';
-          ticks.forEach(tick => {
-            element(svg, 'line', {x1:left, x2:right, y1:y(tick), y2:y(tick), stroke:'#d7e0e9'});
-            label(svg, left - 11, y(tick) + 5, `${tick}${unit}`, {'text-anchor':'end', 'font-size':14});
-          });
-          element(svg, 'line', {x1:left, x2:right, y1:y(efficiency ? 100 : 1), y2:y(efficiency ? 100 : maxResources), stroke:'#536277', 'stroke-width':1.8, 'stroke-dasharray':'6 5'});
-          const values = efficiency ? speedups.map((s, i) => 100 * s / resources[i]) : speedups;
-          element(svg, 'polyline', {points:values.map((v, i) => `${x(resources[i])},${y(v)}`).join(' '), stroke:sa.color, 'stroke-width':2.8, fill:'none'});
-          values.forEach((value, i) => {
-            const p = resources[i], px = x(p), py = y(value);
-            marker(svg, px, py, sa, `${platform}, ${p}: ${number.format(value)}${unit}`);
-            label(svg, px, bottom + 21, String(p), {'text-anchor':'middle', 'font-size':15});
-          });
-        }
+      const efficiency = metric === 'efficiency';
+      const unit = efficiency ? '%' : '×';
+      const maxResources = resources.at(-1);
+      const ticks = efficiency ? [0,25,50,75,100] : [0,1,2,3,4].map(tick => tick * maxResources / 4);
+      const max = efficiency ? 112 : maxResources * 1.14;
+      const left = 100, right = 1087, top = 22, bottom = 258;
+      const x = p => left + (p - 1) / (maxResources - 1) * (right - left);
+      const y = value => bottom - value / max * (bottom - top);
+      ticks.forEach(tick => {
+        element(svg, 'line', {x1:left, x2:right, y1:y(tick), y2:y(tick), stroke:'#d7e0e9'});
+        label(svg, left - 13, y(tick) + 5, `${tick}${unit}`, {'text-anchor':'end', 'font-size':17});
+      });
+      label(svg, 25, 140, efficiency ? 'Parallel efficiency' : 'Speedup', {transform:'rotate(-90 25 140)', 'text-anchor':'middle'});
+      label(svg, (left + right) / 2, 311, xLabel, {'text-anchor':'middle', 'font-size':18});
+      element(svg, 'line', {x1:left, x2:right, y1:y(efficiency ? 100 : 1), y2:y(efficiency ? 100 : maxResources), stroke:'#536277', 'stroke-width':2, 'stroke-dasharray':'8 6'});
+      const values = seconds.map((time, i) => {
+        const speedup = seconds[0] / time;
+        return efficiency ? 100 * speedup / resources[i] : speedup;
+      });
+      const points = values.map((value, i) => `${x(resources[i])},${y(value)}`);
+      element(svg, 'polyline', {points:points.join(' '), stroke:sa.color, 'stroke-width':3, fill:'none'});
+      values.forEach((value, i) => {
+        const p = resources[i], px = x(p), py = y(value);
+        const display = `${value.toFixed(efficiency ? 1 : 2)}${unit}`;
+        marker(svg, px, py, sa, `${platform}, ${p}: ${display}`);
+        label(svg, px, py - 15, display, {'text-anchor':'middle', 'font-size':18, 'font-weight':700, fill:sa.color});
+        label(svg, px, bottom + 24, String(p), {'text-anchor':'middle', 'font-size':17});
       });
     }
     studyBars('chart-nn-repair', figures.peer_nn_repair, 25, [0,5,10,15,20,25], 350, 2, algorithms[0].color);
@@ -746,7 +781,11 @@
     comparisonDots('chart-quality-64', figures.comparison_layout_quality, {ticks:[0,25,50,100,200,400], unit:'%', axis:'Excess over shortest observed tour · dotted line marks that tour', logRatio:true});
     comparisonDots('chart-quality-1024', figures.comparison_large_quality, {ticks:[0,100,300,700,1500,3100,6300], unit:'%', axis:'Excess over shortest observed tour · dotted line marks that tour', logRatio:true});
     linePanels('chart-sparse', figures.comparison_sparse, {xValues:[30,50,75], yTicks:[0,25,50,75,100], xAxis:'Edge density', xUnit:'%', yUnit:'%', denominators:{nn:256, ga:4608, sa:4608}});
-    scalingPlots();
+    const [aion, iris] = figures.sa_scaling;
+    scalingPlot('chart-aion-speedup', aion, 'speedup', 'Active CPU cores');
+    scalingPlot('chart-aion-efficiency', aion, 'efficiency', 'Active CPU cores');
+    scalingPlot('chart-iris-speedup', iris, 'speedup', 'Active V100 GPUs');
+    scalingPlot('chart-iris-efficiency', iris, 'efficiency', 'Active V100 GPUs');
     let current = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1).replace('slide-', ''), 10) || 1) - 1));
     document.documentElement.classList.add('js');
     slides.forEach((slide, i) => {
